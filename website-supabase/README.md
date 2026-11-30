@@ -3,6 +3,8 @@
 Versión estática de la tienda que usa **Supabase** directamente (Auth + PostgREST + RPC).
 No depende del backend Laravel.
 
+Mapa de funciones principales y secundarias: [FUNCIONES.md](./FUNCIONES.md).
+
 ## Estructura
 
 - `js/core/`: configuración, API Supabase, carrito y utilidades compartidas.
