@@ -259,3 +259,14 @@ En el panel de Supabase:
 - **Cómo se envía:** el panel llama a `POST /functions/v1/enviar-push` con el token de la sesión administrativa. La función lo valida contra `admin_web_sesiones`, lee los dispositivos activos, envía con `web-push` y guarda el resultado en `push_envios`. Las suscripciones caducadas (404/410) se borran solas.
 - **Límites por plataforma:** en **iPhone/iPad** solo funcionan con iOS 16.4 o superior y con la tienda **añadida a la pantalla de inicio**; en el resto basta con aceptar el permiso. Requiere HTTPS (Cloudflare Pages, Netlify y Vercel lo dan).
 - **Caché:** `_headers` marca `/sw.js` como `no-cache`. Al modificar `notificaciones.js`, `perfil.js`, `admin.js` o sus CSS, sube el `?v=` correspondiente. Si algún día cambias el contenido del service worker, cambia también su nombre de archivo o versión para forzar la actualización.
+
+
+## 13. Compartir productos (WhatsApp, Facebook, Telegram)
+
+- **Qué hace:** al compartir `/producto?p=<id>` el preview muestra nombre, precio y la foto correcta. Si el producto tiene una **promoción activa** se usa la imagen de la promoción; si no, un lienzo **1:1 con fondo blanco** y la foto del producto.
+- **Por qué hace falta una Function:** esos servicios leen el HTML sin ejecutar JavaScript, así que los meta deben venir del servidor. `functions/producto.js` responde en `/producto`, toma `producto.html` y reemplaza `og:*`, `twitter:*`, `<title>` y `canonical`.
+- **Datos:** se leen de Supabase (`web_productos` y `web_promociones`, claves públicas) con 5 minutos de caché. Se respetan las fechas de la promoción.
+- **Imágenes:** `scripts/generar-og-productos.py` crea `imagenes/og/*.jpg` (1200×1200) y el manifiesto `data/og-productos.json`. **Ejecútalo cada vez que agregues productos, fotos o promociones** y sube el resultado al repositorio:
+  `python scripts/generar-og-productos.py`
+- **Caché del preview:** WhatsApp y Facebook guardan el preview por URL. El `?v=` de la imagen se renueva al regenerar; para forzar uno nuevo comparte la URL con otro parámetro (`?p=5&v=2`) o espera a que expire.
+- **Dónde vive la Function:** el repo trae `functions/producto.js` y una copia en `website-supabase/functions/producto.js`, para que funcione tanto si Pages compila el repo completo como si publica solo la carpeta del sitio. Si quedas con una sola configuración, borra la copia que no uses.
