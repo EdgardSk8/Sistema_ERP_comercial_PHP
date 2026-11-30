@@ -269,4 +269,4 @@ En el panel de Supabase:
 - **Imágenes:** `scripts/generar-og-productos.py` crea `imagenes/og/*.jpg` (1200×1200) y el manifiesto `data/og-productos.json`. **Ejecútalo cada vez que agregues productos, fotos o promociones** y sube el resultado al repositorio:
   `python scripts/generar-og-productos.py`
 - **Caché del preview:** WhatsApp y Facebook guardan el preview por URL. El `?v=` de la imagen se renueva al regenerar; para forzar uno nuevo comparte la URL con otro parámetro (`?p=5&v=2`) o espera a que expire.
-- **Dónde vive la Function:** el repo trae `functions/producto.js` y una copia en `website-supabase/functions/producto.js`, para que funcione tanto si Pages compila el repo completo como si publica solo la carpeta del sitio. Si quedas con una sola configuración, borra la copia que no uses.
+- **Dónde vive la Function:** en `functions/producto.js`, en la raíz del repositorio (Cloudflare Pages la compila junto al sitio). No hace falta copiarla dentro de `website-supabase/`.
