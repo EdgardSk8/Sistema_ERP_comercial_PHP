@@ -444,15 +444,15 @@
             clienteActual = sesion?.cliente || window.clienteTienda || null;
 
             if (!clienteActual) {
-                const destino = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
+                const mensaje = encodeURIComponent('Hola, quiero unirme al equipo de entregas de Tellez Nic Store.');
                 contenido.innerHTML = `
                     <div class="perfil-trabajador__vacio">
                         <div>
-                            <strong>Inicia sesión para solicitar</strong>
-                            <p>Necesitamos verificar tu cuenta antes de recibir tus datos.</p>
+                            <strong>Postúlate por WhatsApp</strong>
+                            <p>Escríbenos con tus datos, documentos y datos de tu vehículo.</p>
                         </div>
-                        <a class="btn-primario" href="/tienda/login?redirect=${destino}">
-                            <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                        <a class="btn-primario" href="https://wa.me/50589142260?text=${mensaje}" target="_blank" rel="noopener">
+                            <i class="bi bi-whatsapp"></i> Escribir por WhatsApp
                         </a>
                     </div>`;
                 return;

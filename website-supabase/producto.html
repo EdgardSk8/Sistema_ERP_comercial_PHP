@@ -66,56 +66,6 @@
           <span class="icono-btn__badge" data-carrito-badge hidden>0</span>
         </a>
 
-        <!-- Visitante: menú de invitado -->
-        <details class="perfil" id="menuInvitado">
-          <summary class="perfil__acceso perfil__boton" aria-label="Cuenta">
-            <i class="bi bi-person-plus"></i>
-          </summary>
-
-          <div class="perfil__menu">
-            <p class="perfil__cabecera">
-              <span class="perfil__nombre">Invitado</span>
-              <span class="perfil__detalle">Sin sesión iniciada</span>
-            </p>
-
-            <ul class="perfil__lista">
-              <li><a class="perfil__item" href="/tienda/login"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</a></li>
-              <li><a class="perfil__item" href="/tienda/login?vista=registro"><i class="bi bi-person-plus"></i> Crear cuenta</a></li>
-            </ul>
-          </div>
-        </details>
-
-        <!-- Cliente con sesión: menú de la cuenta -->
-        <details class="perfil" id="menuPerfil" hidden>
-          <summary class="icono-btn perfil__boton perfil__boton--avatar" aria-label="Mi cuenta" data-avatar>
-            <span class="perfil__avatar-mini" aria-hidden="true">
-              <img data-avatar-img alt="" hidden>
-              <span data-avatar-iniciales>?</span>
-            </span>
-          </summary>
-
-          <div class="perfil__menu">
-            <p class="perfil__cabecera">
-              <span class="perfil__nombre">Invitado</span>
-              <span class="perfil__detalle">Sin sesión iniciada</span>
-            </p>
-
-            <ul class="perfil__lista">
-              <li><a class="perfil__item" href="/tienda/perfil#perfil"><i class="bi bi-person"></i> Perfil</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#direcciones"><i class="bi bi-geo-alt"></i> Direcciones</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#favoritos"><i class="bi bi-heart"></i> Favoritos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#deseos"><i class="bi bi-star"></i> Lista de Deseos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#pedidos"><i class="bi bi-bag"></i> Mis pedidos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#historial"><i class="bi bi-receipt"></i> Historial de compras</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#descuentos"><i class="bi bi-ticket-perforated"></i> Descuentos y cupones</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#configuracion"><i class="bi bi-key"></i> Contraseñas</a></li>
-            </ul>
-
-            <a class="perfil__item perfil__item--salir" href="#">
-              <i class="bi bi-box-arrow-right"></i> Cerrar sesión
-            </a>
-          </div>
-        </details>
       </div>
     </div>
   </header>
@@ -226,9 +176,6 @@
         <a class="btn-whatsapp" id="btnWhatsapp" href="https://wa.me/50589142260" target="_blank" rel="noopener">
           <i class="bi bi-whatsapp" aria-hidden="true"></i> Pedir por WhatsApp
         </a>
-        <button class="btn-secundario" type="button" id="btnFavorito">
-          <i class="bi bi-heart me-2"></i> Favoritos
-        </button>
       </div>
 
     </div>
@@ -267,14 +214,6 @@
 
         <!-- Formulario + lista -->
         <div class="resenias__contenido">
-
-          <!-- Aviso para visitantes sin sesión -->
-          <div class="resenias__invitado" id="reseniasInvitado" hidden>
-            <p class="resenias__invitado-texto">
-              <strong>Inicia sesión</strong> para calificar y opinar sobre este producto.
-            </p>
-            <a class="btn-secundario" href="/tienda/login" data-acceso-cuenta>Iniciar sesión</a>
-          </div>
 
           <!-- Acciones de opiniones -->
           <div class="resenias__acciones">
@@ -528,7 +467,7 @@
   <script src="/tienda/recursos/js/core/supabase-api.js?v=20261126a" defer></script>
   <script src="/tienda/recursos/js/core/menu-trabajador.js?v=20261119a" defer></script>
   <script src="/tienda/recursos/js/pages/producto.js?v=20261126d" defer></script>
-  <script src="/tienda/recursos/js/components/resenias.js?v=20261116a" defer></script>
+  <script src="/tienda/recursos/js/components/resenias.js?v=20261129a" defer></script>
   <script src="/tienda/recursos/js/components/promos.js?v=20261126g" defer></script>
   <script src="/tienda/recursos/js/components/mapa.js?v=20261102d" defer></script>
 </body>

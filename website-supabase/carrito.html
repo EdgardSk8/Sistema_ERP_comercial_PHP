@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://tnzuicefxwowpbjtjdnx.supabase.co" crossorigin>
   <link href="/tienda/recursos/css/base/bootstrap-icons-subset.css?v=20261114a" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/tienda/recursos/css/base/estilos.css?v=20261126m">
+  <link rel="stylesheet" href="/tienda/recursos/css/base/estilos.css?v=20261129a">
   <link rel="stylesheet" href="/tienda/recursos/css/base/navidad.css?v=20261108j">
 </head>
 <body>
@@ -61,56 +61,6 @@
           <span class="icono-btn__badge" data-carrito-badge hidden>0</span>
         </a>
 
-        <!-- Visitante: menú de invitado -->
-        <details class="perfil" id="menuInvitado">
-          <summary class="perfil__acceso perfil__boton" aria-label="Cuenta">
-            <i class="bi bi-person-plus"></i>
-          </summary>
-
-          <div class="perfil__menu">
-            <p class="perfil__cabecera">
-              <span class="perfil__nombre">Invitado</span>
-              <span class="perfil__detalle">Sin sesión iniciada</span>
-            </p>
-
-            <ul class="perfil__lista">
-              <li><a class="perfil__item" href="/tienda/login"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</a></li>
-              <li><a class="perfil__item" href="/tienda/login?vista=registro"><i class="bi bi-person-plus"></i> Crear cuenta</a></li>
-            </ul>
-          </div>
-        </details>
-
-        <!-- Cliente con sesión: menú de la cuenta -->
-        <details class="perfil" id="menuPerfil" hidden>
-          <summary class="icono-btn perfil__boton perfil__boton--avatar" aria-label="Mi cuenta" data-avatar>
-            <span class="perfil__avatar-mini" aria-hidden="true">
-              <img data-avatar-img alt="" hidden>
-              <span data-avatar-iniciales>?</span>
-            </span>
-          </summary>
-
-          <div class="perfil__menu">
-            <p class="perfil__cabecera">
-              <span class="perfil__nombre">Invitado</span>
-              <span class="perfil__detalle">Sin sesión iniciada</span>
-            </p>
-
-            <ul class="perfil__lista">
-              <li><a class="perfil__item" href="/tienda/perfil#perfil"><i class="bi bi-person"></i> Perfil</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#direcciones"><i class="bi bi-geo-alt"></i> Direcciones</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#favoritos"><i class="bi bi-heart"></i> Favoritos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#deseos"><i class="bi bi-star"></i> Lista de Deseos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#pedidos"><i class="bi bi-bag"></i> Mis pedidos</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#historial"><i class="bi bi-receipt"></i> Historial de compras</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#descuentos"><i class="bi bi-ticket-perforated"></i> Descuentos y cupones</a></li>
-              <li><a class="perfil__item" href="/tienda/perfil#configuracion"><i class="bi bi-key"></i> Contraseñas</a></li>
-            </ul>
-
-            <a class="perfil__item perfil__item--salir" href="#">
-              <i class="bi bi-box-arrow-right"></i> Cerrar sesión
-            </a>
-          </div>
-        </details>
       </div>
     </div>
   </header>
@@ -132,7 +82,6 @@
     <section class="carrito-entrega" id="carritoEntrega" hidden aria-labelledby="carritoEntregaTitulo">
       <div class="carrito-entrega__cabecera">
         <h2 class="carrito-entrega__titulo" id="carritoEntregaTitulo">Entrega</h2>
-        <a class="carrito-entrega__link" href="/tienda/perfil#direcciones">Administrar direcciones</a>
       </div>
 
       <label class="carrito-entrega__label" for="carritoDireccion">Dirección de entrega</label>
@@ -148,8 +97,8 @@
     </section>
 
     <div class="carrito-entrega carrito-entrega--aviso" id="carritoEntregaAviso" hidden>
-      <i class="bi bi-geo-alt"></i>
-      <p data-acceso-cuenta><a href="/tienda/login">Inicia sesión</a> para usar tus direcciones y calcular el delivery.</p>
+      <i class="bi bi-whatsapp"></i>
+      <p>Confirma tu pedido por WhatsApp al <a href="https://wa.me/50589142260" target="_blank" rel="noopener">+505 8914 2260</a>.</p>
     </div>
 
     <!-- Pago -->
@@ -174,7 +123,7 @@
           <span class="pago-opcion__icono" aria-hidden="true"><i class="bi bi-phone"></i></span>
           <span class="pago-opcion__texto">
             <strong>Billetera móvil</strong>
-            <small>Envía al 8914 2260 y comparte el comprobante.</small>
+            <small>Envía al 8477 4288 y comparte el comprobante.</small>
           </span>
           <i class="bi bi-check-circle-fill pago-opcion__check" aria-hidden="true"></i>
         </label>
@@ -190,13 +139,33 @@
         </label>
       </div>
 
+      <div class="pago-identificacion" data-pago-identificacion hidden>
+        <label class="pago-identificacion__campo" for="pagoNombreUsuario">
+          <span class="pago-dato__label">Nombre de usuario <span class="pago-identificacion__opcional">(opcional)</span></span>
+          <input class="pago-identificacion__input" id="pagoNombreUsuario" type="text" maxlength="60"
+                 autocomplete="name" placeholder="Tu nombre">
+        </label>
+        <label class="pago-identificacion__campo" for="pagoTelefono">
+          <span class="pago-dato__label">Número de teléfono <span class="pago-identificacion__opcional">(opcional)</span></span>
+          <input class="pago-identificacion__input" id="pagoTelefono" type="tel" maxlength="9"
+                 autocomplete="tel" inputmode="numeric" placeholder="8888-1234">
+        </label>
+      </div>
+
       <div class="pago-detalle" data-pago-detalle="billetera_movil" hidden>
         <h3 class="pago-detalle__titulo">Paga con billetera móvil</h3>
 
         <div class="pago-dato">
           <span class="pago-dato__label">Número</span>
-          <strong class="pago-dato__valor">8914 2260</strong>
-          <button type="button" class="pago-dato__copiar" data-copiar="89142260" aria-label="Copiar número de billetera móvil">Copiar</button>
+          <strong class="pago-dato__valor">8477 4288</strong>
+          <button type="button" class="pago-dato__copiar" data-copiar="84774288" aria-label="Copiar número de billetera móvil">Copiar</button>
+        </div>
+
+        <div class="pago-motivo">
+          <label class="pago-dato__label pago-motivo__label" for="motivoBilletera">Motivo</label>
+          <textarea class="pago-motivo__campo" id="motivoBilletera" rows="3" readonly aria-describedby="motivoBilleteraAyuda"></textarea>
+          <button type="button" class="pago-dato__copiar pago-motivo__copiar" data-copiar-campo="#motivoBilletera" aria-label="Copiar motivo del pago">Copiar motivo</button>
+          <p class="pago-motivo__ayuda" id="motivoBilleteraAyuda">Escríbelo en el concepto del pago para identificar tu compra.</p>
         </div>
 
         <p class="pago-detalle__texto">Envía el pago a este número. Abre Billetera Móvil Banpro; si usas otra billetera, busca el número en tu app.</p>
@@ -285,12 +254,6 @@
         <p class="resumen__descuentos-nota" id="carritoDescuentoNota">Se aplica sola la mejor oferta disponible para tu carrito.</p>
       </div>
 
-      <div class="resumen__aviso-dto" id="carritoAvisoDescuento" data-acceso-cuenta hidden>
-        <i class="bi bi-percent" aria-hidden="true"></i>
-        <p>Inicia sesión para aplicar tu descuento de bienvenida y las promociones.</p>
-        <a class="resumen__aviso-dto-link" href="/tienda/login">Iniciar sesión</a>
-      </div>
-
       <div class="resumen__fila">
         <span>Subtotal</span>
         <span id="carritoSubtotal">C$ 0.00</span>
@@ -303,7 +266,7 @@
         <span>Envío</span>
         <span id="carritoEnvio">—</span>
       </div>
-      <div class="resumen__detalle" id="carritoDeliveryDetalle">Selecciona una dirección para calcular el envío.</div>
+      <div class="resumen__detalle" id="carritoDeliveryDetalle">El costo de envío se confirma por WhatsApp.</div>
 
       <div class="resumen__fila resumen__fila--total">
         <span>Total</span>
@@ -341,6 +304,6 @@
   <script src="/tienda/recursos/js/core/menu-trabajador.js?v=20261119a" defer></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" defer></script>
-  <script src="/tienda/recursos/js/pages/carrito-vista.js?v=20261118a" defer></script>
+  <script src="/tienda/recursos/js/pages/carrito-vista.js?v=20261129e" defer></script>
 </body>
 </html>

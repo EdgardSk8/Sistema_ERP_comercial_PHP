@@ -428,17 +428,13 @@ function pintarDescuentos(items) {
     const lista = document.getElementById('carritoDescuentoOpciones');
     const titulo = document.getElementById('carritoDescuentoTitulo');
     const nota = document.getElementById('carritoDescuentoNota');
-    const aviso = document.getElementById('carritoAvisoDescuento');
-    if (!caja || !lista || !aviso) return;
+    if (!caja || !lista) return;
 
     if (!clienteTienda) {
         caja.hidden = true;
-        aviso.hidden = false;
         descuentoModo = 'ninguno';
         return;
     }
-
-    aviso.hidden = true;
 
     /* No se ofrece rechazar la oferta: el carrito toma la más conveniente. */
     const opcion = mejorDescuento(items);
@@ -654,7 +650,9 @@ function pintarDetalleResumen() {
     if (!detalle) return;
 
     if (!direccionEntrega) {
-        detalle.textContent = 'Selecciona una dirección para calcular el envío.';
+        detalle.textContent = clienteTienda
+            ? 'Selecciona una dirección para calcular el envío.'
+            : 'El costo de envío se confirma por WhatsApp.';
         if (envioNodo) {
             envioNodo.textContent = '—';
             envioNodo.classList.remove('resumen__gratis');
@@ -746,6 +744,11 @@ function actualizarDetallePago(valor) {
     document.querySelectorAll('[data-pago-detalle]').forEach((detalle) => {
         detalle.hidden = detalle.dataset.pagoDetalle !== valor;
     });
+
+    /* Los datos de quien paga solo sirven en los pagos electronicos. */
+    document.querySelectorAll('[data-pago-identificacion]').forEach((bloque) => {
+        bloque.hidden = valor === 'efectivo';
+    });
 }
 
 function marcarMetodoPago(valor) {
@@ -811,24 +814,46 @@ async function copiarTexto(valor) {
     }
 }
 
-function actualizarMotivoTransferencia() {
-    const campo = document.getElementById('motivoTransferencia');
-    if (!campo) return;
-
-    const nombre = String(clienteTienda?.nombre_cliente || '').trim() || 'Cliente sin identificar';
-    const telefono = String(clienteTienda?.telefono_cliente || '').trim() || 'Sin teléfono';
+/* Motivo del pago: productos con precio y, si los escribio, datos de quien paga. */
+function textoMotivoPago() {
     const horaEntrega = String(document.getElementById('carritoHoraEntrega')?.value || '').trim();
+    const items = Carrito.items();
 
-    const productos = Carrito.items().map((item) => {
+    const productos = items.map((item) => {
         const variantes = [item.color, item.talla ? `${item.tallaEtiqueta || 'Talla'} ${item.talla}` : '']
             .filter(Boolean)
             .join(', ');
         const cantidad = Number(item.cantidad) || 1;
+        const importe = precioUnitarioConDescuento(item) * cantidad;
 
-        return `${item.nombre || 'Producto'}${variantes ? ` (${variantes})` : ''} x${cantidad}`;
+        return `${item.nombre || 'Producto'}${variantes ? ` (${variantes})` : ''} x${cantidad} — ${moneda(importe)}`;
     }).join('; ');
 
-    campo.value = `Pago Tellez Nic Store | Cliente: ${nombre} | Teléfono: ${telefono} | Productos: ${productos || 'Sin productos'}${horaEntrega ? ` | Entrega: ${horaEntrega}` : ''}`;
+    const subtotal = items.reduce(
+        (suma, item) => suma + precioUnitarioConDescuento(item) * Number(item.cantidad || 0),
+        0
+    );
+
+    const partes = [`Productos: ${productos || 'Sin productos'}`];
+    if (subtotal > 0) partes.push(`Subtotal: ${moneda(subtotal)}`);
+
+    const nombre = String(document.getElementById('pagoNombreUsuario')?.value || '').trim();
+    const telefono = String(document.getElementById('pagoTelefono')?.value || '').trim();
+
+    if (nombre) partes.push(`Nombre: ${nombre}`);
+    if (telefono) partes.push(`Tel: ${telefono}`);
+    if (horaEntrega) partes.push(`Entrega: ${horaEntrega}`);
+
+    return `Pago Tellez Nic Store | ${partes.join(' | ')}`;
+}
+
+function actualizarMotivosPago() {
+    const texto = textoMotivoPago();
+
+    ['motivoBilletera', 'motivoTransferencia'].forEach((id) => {
+        const campo = document.getElementById(id);
+        if (campo) campo.value = texto;
+    });
 }
 
 async function copiarDato(boton) {
@@ -1120,7 +1145,7 @@ function actualizarResumen(items = Carrito.items()) {
     const resumen = document.getElementById('carritoResumen');
     const vacio = document.getElementById('carritoVacio');
 
-    actualizarMotivoTransferencia();
+    actualizarMotivosPago();
 
     if (!items.length) {
         if (contenedor) contenedor.innerHTML = '';
@@ -1198,6 +1223,12 @@ function actualizarWhatsappCarrito(items, subtotal, descuento, total) {
         lineas.push('Entrega: Cargo Trans / Encomienda (envío por cobrar en la transportadora)');
     }
     lineas.push(`Total: ${moneda(total)}`);
+
+    const nombrePagador = String(document.getElementById('pagoNombreUsuario')?.value || '').trim();
+    const telefonoPagador = String(document.getElementById('pagoTelefono')?.value || '').trim();
+
+    if (nombrePagador) lineas.push(`Nombre: ${nombrePagador}`);
+    if (telefonoPagador) lineas.push(`Teléfono: ${telefonoPagador}`);
 
     boton.dataset.href = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(lineas.join('\n'))}`;
     actualizarBotonWhatsapp();
@@ -1325,7 +1356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.sesionTiendaPromise.then(async (sesion) => {
         clienteTienda = sesion?.cliente || null;
         sincronizarTerminosConSesion();
-        actualizarMotivoTransferencia();
+        actualizarMotivosPago();
 
         const descuento = sesion?.cliente?.descuento || null;
 
@@ -1347,7 +1378,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('carritoHoraEntrega')?.addEventListener('change', () => {
-        actualizarMotivoTransferencia();
+        actualizarMotivosPago();
+    });
+
+    /* Teléfono de Nicaragua: solo dígitos, con guion después del cuarto. */
+    function formatearTelefono(campo) {
+        const digitos = campo.value.replace(/\D/g, '').slice(0, 8);
+        const formateado = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;
+
+        if (campo.value === formateado) return;
+
+        const posicion = campo.selectionStart ?? formateado.length;
+        const digitosAntes = campo.value.slice(0, posicion).replace(/\D/g, '').length;
+
+        campo.value = formateado;
+
+        const cursor = digitosAntes > 4 ? digitosAntes + 1 : digitosAntes;
+        campo.setSelectionRange(cursor, cursor);
+    }
+
+    ['pagoNombreUsuario', 'pagoTelefono'].forEach((id) => {
+        const campo = document.getElementById(id);
+        if (!campo) return;
+
+        campo.addEventListener('input', () => {
+            if (id === 'pagoTelefono') formatearTelefono(campo);
+
+            actualizarMotivosPago();
+            actualizarResumen();
+        });
     });
 
     document.getElementById('formCupon')?.addEventListener('submit', async (evento) => {
@@ -1407,14 +1466,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!clienteTienda) {
-            try {
-                sessionStorage.setItem('tienda_redirect', urlTienda('carrito'));
-            } catch {
-                /* sin almacenamiento: el login vuelve al inicio */
-            }
-
-            tiendaToast('Inicia sesión para enviar tu pedido.', 'aviso');
-            window.location.href = urlTienda('login');
+            tiendaToast('Confirma tu pedido con el botón «Pedir por WhatsApp».', 'aviso');
             return;
         }
 

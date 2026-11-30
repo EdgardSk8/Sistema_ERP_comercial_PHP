@@ -452,13 +452,10 @@
 
     function pintarFormulario() {
         const formulario = $('formResenia');
-        const invitado = $('reseniasInvitado');
         const abrir = $('btnAbrirResenia');
-        if (!formulario || !invitado) return;
+        if (!formulario) return;
 
         const tieneResenia = Boolean(miResenia);
-
-        invitado.hidden = puedeResenar;
 
         const autor = $('reseniasAutor');
 

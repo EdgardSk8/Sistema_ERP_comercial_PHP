@@ -180,9 +180,6 @@ function tarjetaProducto(variante, indice = 0) {
                 ${agotado ? '<span class="badge-agotado">Agotado</span>' : ''}
                 ${!agotado && selloPromocion ? `<span class="badge-promocion">${escapar(selloPromocion)}</span>` : ''}
                 ${!agotado && !selloPromocion && tieneDescuento ? `<span class="badge-descuento">${escapar(descuento.etiqueta)} ${descuento.primera_compra ? 'bienvenida' : 'descuento'}</span>` : ''}
-                <button class="btn-favorito" type="button" data-producto="${variante.id}" aria-label="Agregar a favoritos">
-                    <i class="bi bi-heart"></i>
-                </button>
             </div>
             <div class="card-producto__info">
                 <h3 class="card-producto__nombre">${escapar(variante.nombre)}</h3>
@@ -302,6 +299,20 @@ function iniciarCatalogo(productos, tallasReferencia) {
     /* "Zapatos Segunda Mano" siempre al final de la lista de categorías */
     categorias.sort((a, b) => Number(normalizar(a).includes('segunda mano'))
         - Number(normalizar(b).includes('segunda mano')));
+
+    /* Posición de cada categoría en el menú: el catálogo respeta ese orden
+       (Zapatos, Chinelas, Tecnología…) en vez del alfabético de los productos. */
+    const prioridadCategoria = new Map(
+        categorias.map((categoria, indice) => [normalizar(categoria), indice])
+    );
+
+    const grupoCategoria = (variante) => {
+        const clave = normalizar(variante.categoria || '');
+
+        return prioridadCategoria.has(clave)
+            ? prioridadCategoria.get(clave)
+            : categorias.length;
+    };
 
     /* Enlace directo al catálogo ya filtrado: index?categoria=Zapatos */
     const categoriaDesdeUrl = new URLSearchParams(window.location.search).get('categoria');
@@ -816,8 +827,6 @@ function iniciarCatalogo(productos, tallasReferencia) {
             ...(hayDescuentos
                 ? [{ nombre: 'Descuentos', valor: CATEGORIA_DESCUENTOS, icono: ICONO_PORCENTAJE }]
                 : []),
-            { nombre: 'Favoritos', valor: CATEGORIA_FAVORITOS, icono: '<i class="bi bi-heart-fill" aria-hidden="true"></i>' },
-            { nombre: 'Lista de Deseos', valor: CATEGORIA_DESEOS, icono: '<i class="bi bi-star" aria-hidden="true"></i>' },
         ].concat(categorias.map(categoria => ({
             nombre: categoria,
             valor: categoria,
@@ -883,16 +892,15 @@ function iniciarCatalogo(productos, tallasReferencia) {
             return mostrarAgotados || Number(variante.stock) > 0;
         });
 
-        /* "Zapatos Segunda Mano" siempre al fondo del catálogo. */
-        const esSegundaMano = (variante) => normalizar(variante.categoria || '').includes('segunda mano');
-
+        /* Agrupado por categoría, en el mismo orden del menú
+           (Segunda Mano queda al fondo por su posición en `categorias`). */
         lista.sort((a, b) => {
-            const segundaA = esSegundaMano(a) ? 1 : 0;
-            const segundaB = esSegundaMano(b) ? 1 : 0;
+            const grupoA = grupoCategoria(a);
+            const grupoB = grupoCategoria(b);
 
-            if (segundaA !== segundaB) return segundaA - segundaB;
+            if (grupoA !== grupoB) return grupoA - grupoB;
 
-            // Dentro de cada grupo, los agotados van al final (cuando se muestran).
+            // Dentro de cada categoría, los agotados van al final (cuando se muestran).
             if (mostrarAgotados) {
                 const agotadoA = Number(a.stock) > 0 ? 0 : 1;
                 const agotadoB = Number(b.stock) > 0 ? 0 : 1;

@@ -4,9 +4,9 @@
 
 /tienda                /             301
 /tienda/               /             301
-/tienda/login          /login        301
+/tienda/login          /             301
 /tienda/carrito        /carrito      301
-/tienda/perfil         /perfil       301
+/tienda/perfil         /             301
 /tienda/trabajador     /trabajador   301
 /tienda/trabajador/perfil  /trabajador/perfil  301
 /tienda/trabaja-con-nosotros  /trabaja-con-nosotros 301
@@ -19,6 +19,10 @@
 /tienda/producto       /             301
 /tienda/producto/*     /producto?p=:splat  301
 /tienda/recursos/*     /:splat       200
+
+# Sin cuentas de cliente: login y perfil quedan bloqueados (el panel del ERP sigue en /admin-login)
+/login                 /             301
+/perfil                /             301
 
 # Archivos internos que no deben publicarse
 /dev-server.php        /             301
