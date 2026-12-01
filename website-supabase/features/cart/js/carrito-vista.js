@@ -1120,10 +1120,12 @@ function itemHTML(grupo) {
     const unidad = conDescuento
         ? `<s class="carrito-item__precio-antes">${moneda(base)}</s> ${moneda(final)}`
         : moneda(base);
+    const imagen = window.urlImagenTienda?.(primero.imagen || IMAGEN_FALLBACK)
+        || primero.imagen || IMAGEN_FALLBACK;
 
     return `
         <article class="carrito-item carrito-item--grupo" data-grupo="${escapar(grupo.clave)}">
-            <img class="carrito-item__img" src="${escapar(primero.imagen || IMAGEN_FALLBACK)}" alt="${escapar(primero.nombre)}"
+            <img class="carrito-item__img" src="${escapar(imagen)}" alt="${escapar(primero.nombre)}"
                  onerror="this.src='${IMAGEN_FALLBACK}'">
 
             <div class="carrito-item__datos">

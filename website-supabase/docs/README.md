@@ -79,6 +79,15 @@ Si no se sube, los navegadores que ya visitaron la tienda siguen ejecutando el c
 y los arreglos "no se ven" aunque ya estén desplegados. Pasó con el arreglo de contraseñas:
 el cambio estaba en `supabase-api.js` pero la versión seguía en `20261103h`.
 
+### Fotos de productos y promociones
+
+Las imágenes de `/imagenes/` pueden reemplazarse conservando su ruta desde el ERP.
+Por eso `_headers` no debe marcarlas como `immutable`: se deben revalidar y las vistas
+de catálogo, producto, carrito y promociones les agregan `?v=` mediante
+`urlImagenTienda`. **Cada vez que se reemplace una foto manteniendo el mismo nombre,
+actualiza `REVISION_IMAGENES` en `shared/js/core/carrito-store.js`** y sube la versión
+de `carrito-store.js` en todos los HTML, igual que con cualquier otro script compartido.
+
 ## 4. Configurar Supabase Auth
 
 En el panel de Supabase:

@@ -159,22 +159,24 @@ function pintarGaleria(imagenes) {
     const lista = imagenes?.length ? imagenes : [IMAGEN_FALLBACK];
 
     slides.innerHTML = lista.map((imagen, indice) => {
-        const srcset = window.srcsetImagen?.(imagen) || '';
+        const fuente = window.urlImagenTienda?.(imagen) || imagen;
+        const srcset = window.srcsetImagen?.(fuente) || '';
         return `
         <li class="splide__slide">
-            <img class="galeria__imagen" src="${escapar(imagen)}" alt="Imagen ${indice + 1}" draggable="false"
+            <img class="galeria__imagen" src="${escapar(fuente)}" alt="Imagen ${indice + 1}" draggable="false"
                  ${srcset ? `srcset="${escapar(srcset)}" sizes="(min-width: 992px) 45vw, 100vw"` : ''}
                  ${indice === 0 ? 'fetchpriority="high"' : 'fetchpriority="low"'} decoding="async"
-                 onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.src='${escapar(imagen)}';}else{this.src='${IMAGEN_FALLBACK}';}">
+                 onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.src='${escapar(fuente)}';}else{this.src='${IMAGEN_FALLBACK}';}">
         </li>`;
     }).join('');
 
     minis.innerHTML = lista.map((imagen, indice) => {
-        const srcset = window.srcsetImagen?.(imagen) || '';
+        const fuente = window.urlImagenTienda?.(imagen) || imagen;
+        const srcset = window.srcsetImagen?.(fuente) || '';
         return `
         <button type="button" class="galeria__mini${indice === 0 ? ' galeria__mini--activo' : ''}"
-            data-indice="${indice}" data-imagen="${escapar(imagen)}" aria-label="Ver imagen ${indice + 1}">
-            <img src="${escapar(imagen)}" alt="Miniatura ${indice + 1}" draggable="false" decoding="async" fetchpriority="low"
+            data-indice="${indice}" data-imagen="${escapar(fuente)}" aria-label="Ver imagen ${indice + 1}">
+            <img src="${escapar(fuente)}" alt="Miniatura ${indice + 1}" draggable="false" decoding="async" fetchpriority="low"
                 ${srcset ? `srcset="${escapar(srcset)}" sizes="72px"` : ''} onerror="this.src='${IMAGEN_FALLBACK}'">
         </button>`;
     }).join('');
@@ -191,7 +193,8 @@ function pintarColores() {
 
     contenedor.innerHTML = variaciones.map(variacion => {
         const activo = variacion.id === variacionActual?.id ? ' color-opcion--activo' : '';
-        const imagen = variacion.imagenes?.[0] || producto.imagen || IMAGEN_FALLBACK;
+        const imagenOriginal = variacion.imagenes?.[0] || producto.imagen || IMAGEN_FALLBACK;
+        const imagen = window.urlImagenTienda?.(imagenOriginal) || imagenOriginal;
         const srcset = window.srcsetImagen?.(imagen) || '';
         return `
             <button type="button" class="color-opcion color-opcion--imagen${activo}"
@@ -763,14 +766,16 @@ async function cargarRelacionados() {
             const sello = tipoDescuento === 'promocion'
                 ? `<span class="badge-promocion">${escapar(etiqueta)}</span>`
                 : (rebajado ? `<span class="badge-descuento">${escapar(etiqueta)} ${esBienvenida ? 'bienvenida' : 'descuento'}</span>` : '');
-            const srcset = window.srcsetImagen?.(item.imagen) || '';
+            const imagen = window.urlImagenTienda?.(item.imagen || IMAGEN_FALLBACK)
+                || item.imagen || IMAGEN_FALLBACK;
+            const srcset = window.srcsetImagen?.(imagen) || '';
 
             return `
                 <li class="splide__slide">
                     <a class="card-compacta" href="/producto?p=${encodeURIComponent(item.id)}&color=${encodeURIComponent(item.color || '')}">
                         <div class="card-compacta__media">
                             ${rebajado ? sello : ''}
-                            <img src="${escapar(item.imagen || IMAGEN_FALLBACK)}" alt="${escapar(item.nombre)}" loading="lazy" decoding="async" fetchpriority="low"
+                            <img src="${escapar(imagen)}" alt="${escapar(item.nombre)}" loading="lazy" decoding="async" fetchpriority="low"
                                  ${srcset ? `srcset="${escapar(srcset)}" sizes="(min-width: 992px) 270px, 45vw"` : ''} onerror="this.src='${IMAGEN_FALLBACK}'">
                         </div>
                         <div class="card-compacta__info">

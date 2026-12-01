@@ -140,6 +140,7 @@
     }
 
     function tarjeta(foto, indice) {
+        const imagen = window.urlImagenTienda?.(foto.imagen) || foto.imagen;
         const titulo = foto.titulo
             ? `<span class="promo__titulo">${escapar(foto.titulo)}</span>`
             : '';
@@ -156,8 +157,8 @@
             ? `<span class="promo__pie">${titulo}${cta}</span>`
             : '';
 
-        const fuente = `src="${escapar(foto.imagen)}" loading="lazy" fetchpriority="low"`;
-        const srcset = window.srcsetImagen?.(foto.imagen) || '';
+        const fuente = `src="${escapar(imagen)}" loading="lazy" fetchpriority="low"`;
+        const srcset = window.srcsetImagen?.(imagen) || '';
         const tamano = srcset
             ? `srcset="${escapar(srcset)}" sizes="(min-width: 992px) 340px, 270px"`
             : '';
@@ -166,7 +167,7 @@
             <span class="promo__media">
                 ${descuento}
                 <img ${fuente} ${tamano} alt="${escapar(foto.titulo || `Promoción ${indice + 1}`)}" width="270" height="270" decoding="async"
-                     onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.removeAttribute('data-splide-lazy-srcset');this.src='${escapar(foto.imagen)}';}">
+                     onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.removeAttribute('data-splide-lazy-srcset');this.src='${escapar(imagen)}';}">
             </span>
             ${pie}
         `;

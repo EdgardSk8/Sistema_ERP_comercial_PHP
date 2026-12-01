@@ -32,9 +32,37 @@ window.BASE_TIENDA = BASE_TIENDA;
 window.urlTienda = urlTienda;
 window.destinoInterno = destinoInterno;
 
+const REVISION_IMAGENES = '20261201c';
+
+function urlImagenTienda(valor) {
+    const original = String(valor ?? '').trim();
+    if (!original) return original;
+
+    const origen = location.origin;
+    const absoluto = original.startsWith(`${origen}/`);
+    const rutaCompleta = absoluto ? original.slice(origen.length) : original;
+    const indiceFragmento = rutaCompleta.indexOf('#');
+    const fragmento = indiceFragmento >= 0 ? rutaCompleta.slice(indiceFragmento) : '';
+    const sinFragmento = indiceFragmento >= 0
+        ? rutaCompleta.slice(0, indiceFragmento)
+        : rutaCompleta;
+    const indiceConsulta = sinFragmento.indexOf('?');
+    const ruta = indiceConsulta >= 0 ? sinFragmento.slice(0, indiceConsulta) : sinFragmento;
+
+    if (!/^\/(?:tienda\/recursos\/)?imagenes\//i.test(ruta)) return original;
+
+    const consulta = indiceConsulta >= 0 ? sinFragmento.slice(indiceConsulta + 1) : '';
+    const parametros = new URLSearchParams(consulta);
+    parametros.set('v', REVISION_IMAGENES);
+
+    return `${absoluto ? origen : ''}${ruta}?${parametros.toString()}${fragmento}`;
+}
+
+window.urlImagenTienda = urlImagenTienda;
+
 /* srcset de las variantes WebP generadas por el ERP. */
 function srcsetImagen(url, anchos = [320, 640, 960]) {
-    const texto = String(url || '');
+    const texto = urlImagenTienda(url);
 
     if (!/\/imagenes\/(productosvariaciones|promociones)\//.test(texto)) return '';
 

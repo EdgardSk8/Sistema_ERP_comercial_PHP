@@ -168,15 +168,17 @@ function tarjetaProducto(variante, indice = 0) {
         : (window.precioConDescuento?.(precioBase, variante.categoria) ?? precioBase);
     const tieneDescuento = Boolean(descuento && precioFinal < precioBase);
     const precioRebajado = precioFinal < precioBase;
-    const srcset = window.srcsetImagen?.(variante.imagen) || '';
+    const imagen = window.urlImagenTienda?.(variante.imagen || IMAGEN_FALLBACK)
+        || variante.imagen || IMAGEN_FALLBACK;
+    const srcset = window.srcsetImagen?.(imagen) || '';
 
     return `
         <a class="card-producto" href="${escapar(enlace)}" style="--i:${indice}">
             <div class="card-producto__media">
-                <img src="${escapar(variante.imagen || IMAGEN_FALLBACK)}" alt="${escapar(variante.nombre)}"
+                <img src="${escapar(imagen)}" alt="${escapar(variante.nombre)}"
                      ${srcset ? `srcset="${escapar(srcset)}" sizes="(min-width: 992px) 25vw, (min-width: 560px) 33vw, 50vw"` : ''}
                      loading="lazy" fetchpriority="low" decoding="async"
-                     onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.src='${escapar(variante.imagen || IMAGEN_FALLBACK)}';}else{this.src='${IMAGEN_FALLBACK}';}">
+                     onerror="if(!this.dataset.original){this.dataset.original='1';this.removeAttribute('srcset');this.src='${escapar(imagen)}';}else{this.src='${IMAGEN_FALLBACK}';}">
                 ${agotado ? '<span class="badge-agotado">Agotado</span>' : ''}
                 ${!agotado && selloPromocion ? `<span class="badge-promocion">${escapar(selloPromocion)}</span>` : ''}
                 ${!agotado && !selloPromocion && tieneDescuento ? `<span class="badge-descuento">${escapar(descuento.etiqueta)} ${descuento.primera_compra ? 'bienvenida' : 'descuento'}</span>` : ''}
