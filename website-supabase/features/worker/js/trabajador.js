@@ -213,7 +213,7 @@
         window.setTimeout(() => toast.remove(), 4200);
     }
 
-    function mostrarBloqueo(titulo, mensaje, enlace = '/tienda/perfil#trabajo') {
+    function mostrarBloqueo(titulo, mensaje, enlace = '/tienda') {
         cargando.hidden = true;
         panel.hidden = true;
         bloqueo.hidden = false;
@@ -223,7 +223,7 @@
 
         const boton = porId('trabajadorBloqueoEnlace');
         boton.href = enlace;
-        boton.textContent = 'Ir a configuración';
+        boton.textContent = 'Volver a la tienda';
     }
 
     function renderHero() {
@@ -959,7 +959,7 @@
             const cliente = sesion?.cliente || window.clienteTienda || null;
 
             if (!cliente) {
-                window.location.replace(`/tienda/login?redirect=${encodeURIComponent('/tienda/trabajador')}`);
+                window.location.replace('/tienda');
                 return;
             }
 

@@ -17,9 +17,9 @@ Documentos que la complementan:
 
 Tienda estática (HTML + CSS + JS sin bundler) que habla **directo con Supabase**: Auth, PostgREST y funciones RPC. No depende del backend Laravel; el ERP solo alimenta las tablas y reutiliza las mismas RPC para facturar.
 
-- La clave pública (`publishable`) vive en `js/core/supabase-config.js`. **La seguridad depende de RLS**; la `service_role` nunca va en el navegador.
-- Las rutas usan el prefijo `/tienda/...` en local y la raíz en Cloudflare Pages. Lo resuelve `urlTienda()` en `js/core/carrito-store.js`.
-- El carrito se guarda en `localStorage` mediante `js/core/carrito-store.js`.
+- La clave pública (`publishable`) vive en `shared/js/core/supabase-config.js`. **La seguridad depende de RLS**; la `service_role` nunca va en el navegador.
+- Las rutas usan el prefijo `/tienda/...` en local y la raíz en Cloudflare Pages. Lo resuelve `urlTienda()` en `shared/js/core/carrito-store.js`.
+- El carrito se guarda en `localStorage` mediante `shared/js/core/carrito-store.js`.
 - Los precios, el stock y el envío **se recalculan en el servidor** al crear el pedido (`web_crear_pedido`); el carrito solo muestra el cálculo.
 
 ---
@@ -29,18 +29,18 @@ Tienda estática (HTML + CSS + JS sin bundler) que habla **directo con Supabase*
 | Ruta | Archivo | Acceso | Función |
 |---|---|---|---|
 | `/` | `index.html` | Público | Portada: aviso de apertura, promociones, sorteo, categorías y catálogo |
-| `/producto` | `producto.html` | Público | Ficha con tallas, colores, reseñas, relacionados y compra por WhatsApp |
-| `/carrito` | `carrito.html` | Cliente con sesión para enviar | Entrega, pago, cupón y resumen del pedido |
-| `/login` | `login.html` | Público | Acceso con correo o Google, registro y salida a ayuda si se olvidó la contraseña |
-| `/perfil` | `perfil.html` | Cliente con sesión | Cuenta: datos, direcciones, favoritos, deseos, pedidos, historial, descuentos, notificaciones |
-| `/ayuda` | `ayuda.html` | Público | Centro de ayuda con salida a WhatsApp y correo |
-| `/quienes-somos` | `quienes-somos.html` | Público | Información de la tienda y cómo comprar |
-| `/terminos` | `terminos.html` | Público | Términos y condiciones (17 apartados) |
-| `/trabaja-con-nosotros` | `trabaja-con-nosotros.html` | Público | Solicitud para ser repartidor |
-| `/trabajador` | `trabajador.html` | Repartidor aprobado | Pedidos disponibles, mis entregas y arqueo |
-| `/trabajador/perfil` | `trabajador/perfil.html` | Repartidor aprobado | Datos, vehículo, documentos y solicitudes de cambio |
-| `/admin-login` | `admin-login.html` | Personal | Acceso al panel administrativo móvil |
-| `/admin` | `admin.html` | Personal | Pedidos, facturación, promociones, cupones, reparto, cierres y cobros |
+| `/producto` | `pages/producto.html` | Público | Ficha con tallas, colores, reseñas, relacionados y compra por WhatsApp |
+| `/carrito` | `pages/carrito.html` | Cliente con sesión para enviar | Entrega, pago, cupón y resumen del pedido |
+| `/login` | — | — | Retirado del sitio simplificado; redirige al inicio |
+| `/perfil` | — | — | Retirado del sitio simplificado; redirige al inicio |
+| `/ayuda` | `pages/ayuda.html` | Público | Centro de ayuda con salida a WhatsApp y correo |
+| `/quienes-somos` | `pages/quienes-somos.html` | Público | Información de la tienda y cómo comprar |
+| `/terminos` | `pages/terminos.html` | Público | Términos y condiciones (17 apartados) |
+| `/trabaja-con-nosotros` | `pages/trabaja-con-nosotros.html` | Público | Solicitud para ser repartidor |
+| `/trabajador` | `pages/trabajador.html` | Repartidor aprobado | Pedidos disponibles, mis entregas y arqueo |
+| `/trabajador/perfil` | `pages/trabajador/perfil.html` | Repartidor aprobado | Datos, vehículo, documentos y solicitudes de cambio |
+| `/admin-login` | — | — | Retirado del sitio simplificado; redirige al inicio |
+| `/admin` | — | — | Retirado del sitio simplificado; redirige al inicio |
 | — | `404.html` | Público | Página no encontrada con regreso al inicio |
 
 Las rutas están replicadas en `_redirects`, `vercel.json` y `dev-server.php`.
@@ -53,14 +53,14 @@ Sostienen la venta: si una falla, la tienda no vende.
 
 ### 3.1 Catálogo y portada (P1)
 
-- Aviso de bienvenida o de gran apertura, según `TIENDA_APERTURA` en `js/core/supabase-config.js`.
-- Categorías con icono propio (`js/core/categorias.js`); la categoría «Descuentos» solo aparece si hay promociones activas.
+- Aviso de bienvenida o de gran apertura, según `TIENDA_APERTURA` en `shared/js/core/supabase-config.js`.
+- Categorías con icono propio (`shared/js/core/categorias.js`); la categoría «Descuentos» solo aparece si hay promociones activas.
 - Búsqueda por nombre, color o categoría, y filtros de talla, color y marca.
 - Productos agotados al final del listado y marcados como «Agotado».
 - Enlace directo `?categoria=Nombre#catalogo` para abrir el catálogo ya filtrado.
 - Imágenes con variantes WebP, `loading="lazy"` y respaldo si falta el archivo.
 
-Archivos: `js/pages/tienda.js`, `css/base/estilos.css`, `data/tallas.json`.
+Archivos: `features/home/js/tienda.js`, `shared/css/base/estilos.css`, `assets/data/tallas.json`.
 
 ### 3.2 Ficha de producto (P2)
 
@@ -71,7 +71,7 @@ Archivos: `js/pages/tienda.js`, `css/base/estilos.css`, `data/tallas.json`.
 - Productos relacionados y promociones al final de la ficha.
 - **Compra como invitado**: modal de términos que envía el detalle por WhatsApp como solicitud sujeta a confirmación.
 
-Archivos: `js/pages/producto.js`, `js/components/resenias.js`, `js/components/promos.js`.
+Archivos: `features/product/js/producto.js`, `shared/js/components/resenias.js`, `shared/js/components/promos.js`.
 
 ### 3.3 Carrito y checkout (P3)
 
@@ -85,7 +85,7 @@ Archivos: `js/pages/producto.js`, `js/components/resenias.js`, `js/components/pr
 - Resumen con subtotal, impuesto, descuento y envío antes de confirmar.
 - Para enviar el pedido hace falta sesión: sin sesión se avisa y se ofrece iniciar sesión.
 
-Archivos: `js/pages/carrito-vista.js`, `js/core/carrito-store.js`, `carrito.html`.
+Archivos: `features/cart/js/carrito-vista.js`, `shared/js/core/carrito-store.js`, `pages/carrito.html`.
 
 ### 3.4 Pedidos del cliente (P4)
 
@@ -95,11 +95,14 @@ Archivos: `js/pages/carrito-vista.js`, `js/core/carrito-store.js`, `carrito.html
 - Una solicitud sin pago se rechaza a las 48 horas (revisión manual por ahora).
 - En efectivo, el pago se marca `pagado` automáticamente al pasar a `entregado`.
 
-Archivos: `js/pages/perfil.js`, RPC `web_pedidos`, `web_pedido`, `web_cancelar_pedido`.
+Archivos: `features/account/js/perfil.js`, RPC `web_pedidos`, `web_pedido`, `web_cancelar_pedido`.
 
-### 3.5 Cuenta del cliente (P5)
+### 3.5 Cuenta del cliente (P5, retirada)
 
-Secciones de `perfil.html`, con navegación lateral y scrollspy:
+> Retirada del sitio simplificado: no hay login ni perfil de cliente. Se conserva en el
+> respaldo y en el historial de git.
+
+Secciones de `pages/perfil.html`, con navegación lateral y scrollspy:
 
 | Sección | Qué resuelve |
 |---|---|
@@ -117,19 +120,22 @@ Secciones de `perfil.html`, con navegación lateral y scrollspy:
 | Sesión | Cierre de sesión |
 | Trabaja con nosotros | Acceso a la solicitud de repartidor |
 
-Archivos: `js/pages/perfil.js`, `css/pages/perfil.css`.
+Archivos: `features/account/js/perfil.js`, `features/account/css/perfil.css`.
 
 ### 3.6 Panel del repartidor (P6)
 
-- «Modo trabajador» aparece en el menú solo si la solicitud fue aprobada (`js/core/menu-trabajador.js`).
+- «Modo trabajador» aparece en el menú solo si la solicitud fue aprobada (`shared/js/core/menu-trabajador.js`).
 - Pedidos disponibles, aceptación y cambio de estado de sus entregas.
 - «Mi arqueo»: pendiente por entregar e historial de cierres.
 - Perfil con vehículo, documentos y solicitudes de cambio (vehículo, fotos, baja u otras), aprobadas desde el panel admin.
 - Fotos de vehículo y documentos en el bucket público `trabajadores`.
 
-Archivos: `js/pages/trabajador.js`, `js/pages/trabajador-perfil.js`, `js/pages/perfil-trabajador*.js`.
+Archivos: `features/worker/js/trabajador.js`, `features/worker/js/trabajador-perfil.js`, `features/jobs/js/perfil-trabajador.js` y `features/account/js/perfil-trabajador-acceso.js`.
 
 ### 3.7 Panel administrativo móvil (P7)
+
+> Retirado de la versión simplificada de producción; se conserva en el respaldo
+> `_respaldos/website-supabase_2026-11-29_2114_completa` y en el historial de git.
 
 Acceso con usuario y contraseña del ERP, con token propio del panel.
 
@@ -147,7 +153,7 @@ Acceso con usuario y contraseña del ERP, con token propio del panel.
 
 La facturación crea ventas reales con el mismo correlativo, stock FIFO y movimientos de caja/cuenta que el ERP.
 
-Archivos: `js/pages/admin.js`, `admin.html`, `css/pages/admin.css`.
+Archivos (retirados del sitio simplificado): `js/pages/admin.js`, `admin.html`, `css/pages/admin.css`.
 
 ---
 
@@ -157,24 +163,24 @@ Apoyan, retienen o informan; la tienda puede operar sin ellas, pero pierde alcan
 
 | # | Función | Detalle | Archivos / RPC |
 |---|---|---|---|
-| S1 | Promociones | Carrusel con descuentos activos del ERP; se oculta si no hay ninguna | `js/components/promos.js`, `web_promociones`, `data/promociones.json` |
+| S1 | Promociones | Carrusel con descuentos activos del ERP; se oculta si no hay ninguna | `shared/js/components/promos.js`, `web_promociones`, `assets/data/promociones.json` |
 | S2 | Cupones | Código canjeable en el carrito; el admin los crea y activa | `web_cupones`, `web_canjear_cupon`, `web_admin_cupones` |
 | S3 | Fidelidad | Cada 10 pares comprados genera un cupón del 10 % acumulado | `web_fidelidad`, `web_reclamar_fidelidad` |
 | S4 | Descuento de bienvenida | 10 % en la primera compra confirmada; se desactiva al comprar y vuelve si se cancela | `web_aplicar_descuento_primera_compra`, `web_descuentos_disponibles` |
-| S5 | Sorteos y ruletas | Ruleta de clientes (compra) y ruleta de Instagram (seguidores), con cuenta atrás y ganadores | `js/components/ruleta.js`, `data/ruleta-instagram.json` |
+| S5 | Sorteos y ruletas | Ruleta de clientes (compra) y ruleta de Instagram (seguidores), con cuenta atrás y ganadores | `shared/js/components/ruleta.js`, `assets/data/ruleta-instagram.json` |
 | S6 | Favoritos | Lista personal de productos | `web_favoritos` |
-| S7 | Lista de Deseos y pares solicitados | Deseo con talla/color y seguimiento de la solicitud | `web_lista_deseos`, `web_crear_deseo`, `web_eliminar_deseo`, `web_deseos_opciones` |
-| S8 | Reseñas | Calificación con estrellas y comentario; solo clientes registrados escriben | `js/components/resenias.js`, `web_resenias` |
-| S9 | Asistente Chiky | Asistente virtual con pasos guiados en el acceso y el perfil; se monta con `data-chiky` | `js/components/chiky.js`, `css/base/chiky.css` |
-| S10 | Notificaciones push | Service worker `sw.js`, suscripción por dispositivo y envío con Edge Function | `js/components/notificaciones.js`, `web_push_*`, función `enviar-push` |
-| S11 | Mapa bajo demanda | Google Maps se carga solo al pulsar, para no frenar la portada | `js/components/mapa.js` |
-| S12 | Interruptor de apertura | Oculta la compra en línea y muestra aviso con cuenta atrás mientras `activa: true` | `js/core/supabase-config.js`, `scripts/tienda-apertura.mjs` |
-| S13 | Tema navideño | Capa de decoración desactivable sin tocar el HTML ni el CSS base | `css/base/navidad.css`, `window.TEMA_NAVIDAD` |
-| S14 | Ayuda | Selectores de necesidad (contraseña, acceso, correo, cuenta, pedido, otro) y envío del caso por WhatsApp o correo | `ayuda.html`, `js/pages/ayuda.js` |
-| S15 | Páginas institucionales y legales | Quiénes somos, términos y condiciones, 404 con regreso | `quienes-somos.html`, `terminos.html`, `404.html` |
-| S16 | Navegación y accesos rápidos | Menú de escritorio y menú de cuenta en la cabecera; enlaces profundos al perfil (`#direcciones`, `#favoritos`, `#pedidos`…); acceso a «Modo trabajador» y tour con driver.js | `js/core/menu-trabajador.js`, `js/core/utilidades.js`, `js/pages/perfil.js` |
-| S17 | Metadatos e iconos | Open Graph propio por página en `/og`, `site.webmanifest`, favicons y `browserconfig.xml` | `og/*.png`, `site.webmanifest` |
-| S18 | Utilidades de formato | Cédula nicaragüense y `TiendaUtil` para escapar texto, normalizar cadenas y formatear moneda | `js/core/cedula-nicaragua.js`, `js/core/utilidades.js` |
+| S7 | Lista de Deseos y pares solicitados | Retirado del sitio simplificado (requería cuenta) | `web_lista_deseos`, `web_crear_deseo`, `web_eliminar_deseo`, `web_deseos_opciones` |
+| S8 | Reseñas | Calificación con estrellas y comentario; solo clientes registrados escriben | `shared/js/components/resenias.js`, `web_resenias` |
+| S9 | Asistente Chiky | Asistente virtual con pasos guiados en el acceso y el perfil; se monta con `data-chiky` | `shared/js/components/chiky.js`, `shared/css/components/chiky.css` |
+| S10 | Notificaciones push | Service worker `sw.js`, suscripción por dispositivo y envío con Edge Function | `shared/js/components/notificaciones.js`, `web_push_*`, función `enviar-push` |
+| S11 | Mapa bajo demanda | Google Maps se carga solo al pulsar, para no frenar la portada | `shared/js/components/mapa.js` |
+| S12 | Interruptor de apertura | Oculta la compra en línea y muestra aviso con cuenta atrás mientras `activa: true` | `shared/js/core/supabase-config.js`, `scripts/tienda-apertura.mjs` |
+| S13 | Tema navideño | Capa de decoración desactivable sin tocar el HTML ni el CSS base | `shared/css/base/navidad.css`, `window.TEMA_NAVIDAD` |
+| S14 | Ayuda | Selectores de necesidad (contraseña, acceso, correo, cuenta, pedido, otro) y envío del caso por WhatsApp o correo | `pages/ayuda.html`, `features/info/js/ayuda.js` |
+| S15 | Páginas institucionales y legales | Quiénes somos, términos y condiciones, 404 con regreso | `pages/quienes-somos.html`, `pages/terminos.html`, `404.html` |
+| S16 | Navegación y accesos rápidos | Menú de escritorio y menú de cuenta en la cabecera; enlaces profundos al perfil (`#direcciones`, `#favoritos`, `#pedidos`…); acceso a «Modo trabajador» y tour con driver.js | `shared/js/core/menu-trabajador.js`, `shared/js/core/utilidades.js`, `features/account/js/perfil.js` |
+| S17 | Metadatos e iconos | Open Graph propio por página en `assets/og`, `assets/site.webmanifest`, favicons y `assets/icons/browserconfig.xml` | `assets/og/*.png`, `assets/site.webmanifest` |
+| S18 | Utilidades de formato | Cédula nicaragüense y `TiendaUtil` para escapar texto, normalizar cadenas y formatear moneda | `shared/js/core/cedula-nicaragua.js`, `shared/js/core/utilidades.js` |
 
 ---
 
@@ -242,10 +248,10 @@ El SQL vive en `../supabase/` (`website.sql`, `pedidos-web.sql`, `trabajadores.s
 ```
 website-supabase/
 ├── *.html                 Páginas públicas, del cliente, del repartidor y del panel
-├── js/core/               Config, API Supabase, carrito, utilidades y menús
+├── shared/js/core/               Config, API Supabase, carrito, utilidades y menús
 ├── js/pages/              Lógica de cada página
-├── js/components/         Chiky, promociones, reseñas, mapa, notificaciones, ruleta
-├── css/base/              Tokens, estilos globales, tema navideño y utilidades
+├── shared/js/components/         Chiky, promociones, reseñas, mapa, notificaciones, ruleta
+├── shared/css/base/              Tokens, estilos globales, tema navideño y utilidades
 ├── css/pages/             Estilos de login, perfil, admin, ayuda y trabajador
 ├── data/                  JSON estáticos (promociones, tallas, ruleta de Instagram)
 ├── imagenes/ img/         Fotos de productos y recursos

@@ -2,8 +2,8 @@
 
 - Descarga el CSS y la fuente oficial de Bootstrap Icons.
 - Detecta los iconos `bi-*` usados en HTML y JS de la tienda.
-- Crea `website-supabase/fonts/bootstrap-icons-subset.woff2`.
-- Crea `website-supabase/css/base/bootstrap-icons-subset.css`.
+- Crea `website-supabase/assets/fonts/bootstrap-icons-subset.woff2`.
+- Crea `website-supabase/shared/css/base/bootstrap-icons-subset.css`.
 """
 
 from __future__ import annotations
@@ -16,8 +16,8 @@ from fontTools import subset
 
 RAIZ = Path(__file__).resolve().parent.parent
 TIENDA = RAIZ / "website-supabase"
-CSS_DESTINO = TIENDA / "css" / "base" / "bootstrap-icons-subset.css"
-FUENTE_DESTINO = TIENDA / "fonts" / "bootstrap-icons-subset.woff2"
+CSS_DESTINO = TIENDA / "shared" / "css" / "base" / "bootstrap-icons-subset.css"
+FUENTE_DESTINO = TIENDA / "assets" / "fonts" / "bootstrap-icons-subset.woff2"
 
 CSS_URL = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
 FUENTE_URL = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6"
@@ -110,7 +110,7 @@ def main() -> None:
         "/* Bootstrap Icons v1.11.3 · subconjunto generado solo con los iconos usados.\n"
         "   Copyright 2019-2024 The Bootstrap Authors · Licencia MIT. */\n"
         "@font-face{font-display:block;font-family:bootstrap-icons;"
-        "src:url('../../fonts/bootstrap-icons-subset.woff2') format('woff2')}\n"
+        "src:url('/tienda/recursos/assets/fonts/bootstrap-icons-subset.woff2') format('woff2')}\n"
         f"{BASE}{reglas}\n",
         encoding="utf-8",
     )

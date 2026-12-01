@@ -16,7 +16,7 @@
     const premioImagenSiguiente = document.getElementById('rifaPremioImagenSiguiente');
 
     const API_CLIENTES = '/tienda/api/ruleta/clientes';
-    const API_INSTAGRAM = '/tienda/recursos/data/ruleta-instagram.json';
+    const API_INSTAGRAM = '/tienda/recursos/assets/data/ruleta-instagram.json';
     const CLAVE_SESION_ADMIN = 'tienda_admin_sesion';
     const VELOCIDAD_GIRO = (Math.PI * 2) / 20000; // Una vuelta cada 50 segundos.
     const INTERVALO_CARRUSEL = 4200;

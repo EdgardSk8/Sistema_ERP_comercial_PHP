@@ -18,7 +18,7 @@ function urlTienda(ruta = '') {
 }
 
 /* Normaliza un destino recibido por ?redirect= y evita salir del sitio. */
-function destinoInterno(valor, porDefecto = urlTienda('perfil')) {
+function destinoInterno(valor, porDefecto = urlTienda()) {
     const ruta = String(valor || '').trim();
 
     if (!ruta.startsWith('/') || ruta.startsWith('//')) return porDefecto;

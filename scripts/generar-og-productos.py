@@ -4,7 +4,7 @@
 - Producto sin promoción: su foto centrada sobre un lienzo blanco de 1200x1200.
 - Producto con promoción: la imagen de la promoción, también en 1200x1200.
 
-Escribe además el manifiesto `website-supabase/data/og-productos.json`, que la
+Escribe además el manifiesto `website-supabase/assets/data/og-productos.json`, que la
 Cloudflare Function usa para decirle a WhatsApp/Facebook qué imagen mostrar.
 
 Uso:  python scripts/generar-og-productos.py
@@ -21,7 +21,7 @@ from PIL import Image, ImageChops
 RAIZ = Path(__file__).resolve().parent.parent
 SITIO = RAIZ / "website-supabase"
 SALIDA = SITIO / "imagenes" / "og"
-MANIFIESTO = SITIO / "data" / "og-productos.json"
+MANIFIESTO = SITIO / "assets" / "data" / "og-productos.json"
 
 SUPABASE_URL = "https://tnzuicefxwowpbjtjdnx.supabase.co"
 SUPABASE_KEY = "sb_publishable_JzRHC4by1DK9QzUKiFWbwQ_CIqS8z7q"

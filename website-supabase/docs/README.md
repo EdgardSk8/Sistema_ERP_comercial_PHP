@@ -7,12 +7,36 @@ Mapa de funciones principales y secundarias: [FUNCIONES.md](./FUNCIONES.md).
 
 ## Estructura
 
-- `js/core/`: configuración, API Supabase, carrito y utilidades compartidas.
-- `js/pages/`: lógica de cada página (`tienda`, `producto`, `carrito`, `login`, `perfil`, `ayuda`).
-- `js/components/`: promociones, reseñas y mapa.
-- `css/base/`: estilos globales, tema navideño y subconjunto de Bootstrap Icons.
-- `css/pages/`: estilos de login y perfil.
-- `_backup/`: respaldos históricos; no forma parte del sitio publicado.
+Arquitectura por funcionalidad (**feature-based**) con separación de responsabilidades.
+La raíz solo conserva `index.html`, `404.html` y los archivos de infraestructura
+(`sw.js`, `_redirects`, `_headers`, `vercel.json`, `dev-server.php`). Las demás
+páginas viven en `pages/` y se sirven con URLs limpias (`/producto`, `/carrito`…).
+
+- `pages/`: HTML de las vistas (`producto`, `carrito`, `ayuda`, `quienes-somos`,
+  `terminos`, `trabaja-con-nosotros` y `trabajador`). El login y el perfil fueron retirados.
+
+- `docs/`: documentación del proyecto (este README, funciones, notas, protocolo y tema).
+- `shared/js/core/`: configuración, API Supabase, carrito y utilidades compartidas.
+- `shared/js/components/`: promociones, reseñas, mapa, notificaciones, ruleta y Chiky.
+- `shared/css/base/`: estilos globales, tema navideño, rifa y subconjunto de Bootstrap Icons.
+- `shared/css/components/`: estilos de componentes compartidos (Chiky).
+- `features/home/`: portada y catálogo (`tienda.js`, `estilos-home.css`).
+- `features/product/`: ficha de producto (`producto.js`).
+- `features/cart/`: carrito (`carrito-vista.js`).
+- `features/info/`: ayuda, quiénes somos y términos (`ayuda.js`, `informacion.css`).
+- `features/account/`: login y perfil (ocultos en la versión simplificada).
+- `features/jobs/`: postulación de repartidores.
+- `features/worker/`: panel y perfil del repartidor.
+- `assets/brand/`: logos de la marca.
+- `assets/icons/`: favicons, iconos PWA y variantes navideñas.
+- `assets/images/`: imágenes de interfaz (copos, lazo, marcador de producto).
+- `assets/og/`: vistas previas Open Graph por página.
+- `assets/data/`: JSON de tallas, promociones, sorteo y manifiesto OG.
+- `assets/fonts/`: fuentes autoalojadas.
+- `assets/site.webmanifest` y `assets/icons/browserconfig.xml`: configuración PWA/tiles.
+- `imagenes/`: contenido de la tienda (fotos de producto, avatares y logo del proveedor);
+  se sigue sirviendo en `/imagenes/...`.
+- `legacy/`: respaldos históricos; no forma parte del sitio publicado.
 
 > La tienda Laravel anterior quedó archivada en `website-legacy/` en la raíz del repositorio.
 
@@ -48,8 +72,8 @@ Abre `http://127.0.0.1:8090/tienda`.
 
 ### ⚠️ Caché de los scripts (importante)
 
-Los HTML cargan los JS con `?v=AAAAMMDDx`. **Cada vez que cambies un archivo de `js/`,
-sube su versión en los HTML** (ej. `supabase-api.js?v=20261103h` → `?v=20261105a`).
+Los HTML cargan los JS con `?v=AAAAMMDDx`. **Cada vez que cambies un archivo de `shared/js/`
+o `features/`, sube su versión en los HTML** (ej. `supabase-api.js?v=20261103h` → `?v=20261105a`).
 
 Si no se sube, los navegadores que ya visitaron la tienda siguen ejecutando el código viejo
 y los arreglos "no se ven" aunque ya estén desplegados. Pasó con el arreglo de contraseñas:
@@ -90,26 +114,26 @@ En el panel de Supabase:
 - La categoría «Descuentos» solo lista productos con una **promoción activa del ERP**
   (`promociones`); el 10 % de bienvenida del cliente **no** cuenta ahí. Si no hay promociones,
   la categoría no se muestra.
-- **Aviso de apertura (temporal):** `window.TIENDA_APERTURA` en `js/core/supabase-config.js`
+- **Aviso de apertura (temporal):** `window.TIENDA_APERTURA` en `shared/js/core/supabase-config.js`
   cambia el aviso de registro por «Te esperamos el 15 de diciembre» y el sello del 10% por la
   fecha. Ponlo en `false` el día de la apertura para recuperar el mensaje de bienvenida.
 - **Compra online cerrada hasta la apertura:** con `TIENDA_APERTURA.activa` el `<html>`
   recibe la clase `apertura-cerrada`, que oculta **solo lo marcado con `data-compra-online`**:
   «Comprar ahora», «Añadir al carrito», «Agregar» de las tarjetas y «Finalizar compra». El
-  pedido por WhatsApp sigue disponible. Las **cuentas de cliente siguen abiertas** (menú de
-  invitado y accesos de `data-acceso-cuenta` visibles) para que puedan entrar a activar las
-  notificaciones y guardar favoritos y deseos. Para reabrir la compra basta con poner
-  `activa: false` (`node scripts/tienda-apertura.mjs abrir`); no hay que tocar el HTML.
+  pedido por WhatsApp sigue disponible. Las **cuentas de cliente están retiradas** del sitio
+  simplificado: no hay login ni perfil; las consultas se hacen por WhatsApp. Para reabrir
+  la compra basta con poner `activa: false` (`node scripts/tienda-apertura.mjs abrir`); no hay
+  que tocar el HTML.
 - **Aviso de gran apertura:** el contenedor verde de la portada (`#promosAviso`, lo inyecta
-  `js/components/promos.js`) muestra «Gran apertura» en grande, el sello «15 · Diciembre», la
-  cuenta atrás, el beneficio y el lazo `img/lazo.png` (300×300 optimizado), más los botones de
-  Instagram y Facebook. Estilos en `css/base/estilos.css` y `css/base/estilos-home.css`.
+  `shared/js/components/promos.js`) muestra «Gran apertura» en grande, el sello «15 · Diciembre», la
+  cuenta atrás, el beneficio y el lazo `assets/images/lazo.png` (300×300 optimizado), más los botones de
+  Instagram y Facebook. Estilos en `shared/css/base/estilos.css` y `features/home/css/estilos-home.css`.
   En escritorio el lazo va en la esquina superior derecha; en móvil, abajo a la izquierda.
   Con `prefers-reduced-motion: reduce` no hay animación.
 - **Protocolo del día de la inauguración:** [`PROTOCOLO-INAUGURACION.md`](./PROTOCOLO-INAUGURACION.md)
   con el paso a paso para abrir la tienda (`node scripts/tienda-apertura.mjs abrir`), qué
   mensajes se muestran u ocultan y el acta del sorteo.
-- **Modo prueba de pedidos**: en `js/core/supabase-config.js`, `window.TIENDA_MODO_PRUEBA = true`
+- **Modo prueba de pedidos**: en `shared/js/core/supabase-config.js`, `window.TIENDA_MODO_PRUEBA = true`
   simula el checkout (`PRUEBA-XXXXXX`) sin escribir en Supabase y muestra un aviso en el carrito.
   Déjalo en `false` en producción.
 - **404**: Cloudflare Pages sirve `404.html` para rutas inexistentes; `dev-server.php` también
@@ -130,7 +154,7 @@ En el panel de Supabase:
     Mientras el SQL no esté ejecutado, la ruleta mantiene el comportamiento anterior (todos
     los clientes registrados).
   - **24 de diciembre, 1 par:** ruleta de seguidores de Instagram. Lee
-    `data/ruleta-instagram.json`; si `participantes` está vacío, el bloque no se muestra.
+    `assets/data/ruleta-instagram.json`; si `participantes` está vacío, el bloque no se muestra.
   - Para cargar participantes de Instagram: `node scripts/importar-comentarios-instagram.mjs
     comentarios.json --publicacion=https://www.instagram.com/p/XXXX/` desde la raíz del ERP.
     Acepta la respuesta de la API (`{ "data": [{ "username": "…" }] }`), un arreglo de textos o
@@ -139,14 +163,8 @@ En el panel de Supabase:
     publicación (solo devuelve `followers_count` y los contadores `shares`/`reposts`). Lo único
     verificable por API son los **comentarios** de tus publicaciones, con `instagram_manage_comments`
     (requiere app de Meta y cuenta profesional).
-- **Pedir una talla que no está disponible:** en la ficha del producto, debajo del selector de
-  tallas, el botón «¿No está tu talla? Pídela» abre las tallas que ese color no tiene y las
-  guarda en la **Lista de deseos** del cliente (`POST /tienda/api/deseos` → RPC
-  `web_crear_deseo`). Necesita sesión iniciada; con `TIENDA_APERTURA.activa` solo muestra el
-  aviso de esperar al 15 de diciembre. Las tallas ya pedidas se marcan con un check.
-  Solo aparece en la categoría **Zapatos**, igual que la lista de deseos del perfil, porque
-  `web_crear_deseo` rechaza las demás; para sumar «Chinelas» o «Zapatos Segunda Mano» hay que
-  ampliar los RPC de `supabase/lista-deseos.sql`.
+- **Pedir una talla:** retirado del sitio simplificado. No hay lista de deseos ni cuentas;
+  la disponibilidad se consulta por WhatsApp.
 
 ## 6. Avatar del cliente (colores e ilustraciones)
 
@@ -181,24 +199,29 @@ En el panel de Supabase:
 - El cliente puede mostrar u ocultar el marco desde Perfil → Marco de ventas; la preferencia se guarda en `marco_avatar` (metadatos de Auth).
 - **Marco manual/demostración:** `marco_avatar_forzado` en los metadatos de Auth (`bronce`, `plata`, `oro`, `esmeralda`, `rubi` o `todos` para desbloquearlos todos). Ejemplo listo en `supabase/marco-edgard.sql`.
 - **Reseñas con avatar:** `web_resenias()` devuelve el avatar y marco de cada autor. Si actualizas desde una versión anterior, vuelve a ejecutar la función con `supabase/resenias-avatar.sql`.
-- **Estilo de los marcos:** anillo metálico cónico fino + gema inferior + halo, con paletas propias para Bronce, Plata, Oro, Esmeralda y Rubí. Los marcos son estáticos (sin animación). El CSS está al final de `css/base/estilos.css`; no requiere cambios en el HTML/JS.
+- **Estilo de los marcos:** anillo metálico cónico fino + gema inferior + halo, con paletas propias para Bronce, Plata, Oro, Esmeralda y Rubí. Los marcos son estáticos (sin animación). El CSS está al final de `shared/css/base/estilos.css`; no requiere cambios en el HTML/JS.
 - **Indicador de carga global:** `.tienda-cargando` muestra un spinner centrado y difumina el fondo (`backdrop-filter`). `TiendaAPI` acepta `{ cargando: true }` en `get/post/put/delete`; se usa al cargar reseñas y al guardar perfil, avatar, marco, contraseña y direcciones.
-- **Fondos de avatar:** lista fija `AVATAR_FONDOS` en `js/pages/perfil.js` (`fondo-1.png` a `fondo-7.png`). Si agregas una imagen, añádela a esa lista y al `LEEME.txt`; así se evitan sondeos de archivos inexistentes.
+- **Fondos de avatar:** lista fija `AVATAR_FONDOS` en `features/account/js/perfil.js` (`fondo-1.png` a `fondo-7.png`). Si agregas una imagen, añádela a esa lista y al `LEEME.txt`; así se evitan sondeos de archivos inexistentes.
 - **Cambio de contraseña:** al crear o cambiar la contraseña se guarda `password_set` en `user_metadata`; en el siguiente cambio el formulario pide la contraseña actual.
 - **Errores al usuario:** `tiendaToast` filtra mensajes técnicos (TypeError, `Cannot read properties`, fallos de red, AuthApiError, etc.) y muestra un aviso genérico en su lugar.
 - **Precios con descuento:** `descuentoClienteActivo()` y `precioConDescuento()` en `carrito-store.js`. El catálogo y la ficha muestran precio original tachado, precio final y badge con el descuento. El carrito y los estados de venta (online, billetera móvil, efectivo) se manejan aparte.
-- **Delivery en el carrito:** configuración en `js/core/supabase-config.js` (`window.TIENDA_DELIVERY`): C$15 por km, redondeo a la baja a múltiplo de C$5, **tarifa mínima de C$30** y **radio máximo de 20 km**. El carrito usa un selector Select2 con las direcciones del cliente, calcula la distancia desde la tienda y muestra el cálculo, el redondeo y la tarifa mínima. La dirección y sus coordenadas se recuerdan en `localStorage`.
+- **Delivery en el carrito:** configuración en `shared/js/core/supabase-config.js` (`window.TIENDA_DELIVERY`): C$15 por km, redondeo a la baja a múltiplo de C$5, **tarifa mínima de C$30** y **radio máximo de 20 km**. El carrito usa un selector Select2 con las direcciones del cliente, calcula la distancia desde la tienda y muestra el cálculo, el redondeo y la tarifa mínima. La dirección y sus coordenadas se recuerdan en `localStorage`.
 - **Fuera de 20 km no hay delivery:** el carrito avisa que el pedido viaja por **Cargo Trans / encomienda**, deja el envío en C$0 (se paga en la transportadora) y el pedido se guarda con `metodo_entrega_web = 'encomienda'`. El servidor (`web_crear_pedido`) recalcula la distancia y decide el método, así que no se puede forzar `delivery` desde el navegador. El ERP muestra el método y la distancia en el detalle del pedido web.
 
 ## 9. Optimización de carga
 
 - **Imágenes:** `scripts/optimizar_imagenes_tienda.py` reduce logos, productos, variaciones y fondos de avatar sin cambiar nombres ni rutas. Resultado aplicado: **14.09 MB → 5.44 MB (-61%)**.
-- **Iconos:** `scripts/generar_iconos_tienda.py` genera `css/base/bootstrap-icons-subset.css` y `fonts/bootstrap-icons-subset.woff2` con solo los iconos `bi-*` usados. Si agregas un icono nuevo, vuelve a ejecutar el script.
+- **Iconos:** `scripts/generar_iconos_tienda.py` genera `shared/css/base/bootstrap-icons-subset.css` y `assets/fonts/bootstrap-icons-subset.woff2` con solo los iconos `bi-*` usados. Si agregas un icono nuevo, vuelve a ejecutar el script.
 - **Bootstrap CSS:** `index`, `producto` y `carrito` ya no lo cargan; solo usan el CSS propio y el subconjunto de iconos. `login`, `perfil` y `ayuda` sí lo necesitan.
-- **Mapa:** el iframe de Google Maps se carga al pulsar «Ver mapa de ubicación» (`js/components/mapa.js`); no bloquea la carga inicial.
+- **Mapa:** el iframe de Google Maps se carga al pulsar «Ver mapa de ubicación» (`shared/js/components/mapa.js`); no bloquea la carga inicial.
 - **Caché:** al modificar CSS/JS, sube el parámetro `?v=` en los HTML para invalidar la caché del navegador.
 
-## 10. Panel administrador móvil
+## 10. Panel administrador móvil (solo versión completa)
+
+> **Retirado del sitio simplificado de producción.** Las rutas `/tienda/admin`,
+> `/tienda/admin-login`, `/admin` y `/admin-login` ya no se publican: redirigen al
+> inicio. Este apartado documenta la versión completa, conservada en
+> `_respaldos/website-supabase_2026-11-29_2114_completa` y en el historial de git.
 
 - **Rutas:** `/tienda/admin` (panel) y `/tienda/admin-login` (acceso). También funcionan `/admin` y `/admin-login` en local.
 - **Acceso:** usuario y contraseña del ERP (`usuarios` + `roles`). Solo entra un usuario con rol **Administrador** y cuenta activa. En el perfil de la tienda hay un enlace **Login administrador** debajo de «Trabaja con nosotros».
@@ -227,12 +250,12 @@ En el panel de Supabase:
 - **Cuentas por cobrar:** consulta de saldo, cuotas, vencimientos y pagos, con botón de WhatsApp y llamada. **Pagar** abre el formulario de abono: permite abonar una parte o el saldo total (`web_admin_cuenta_pagar`), con máximo dos decimales y sin superar el saldo. En efectivo exige una **caja abierta**; también se puede elegir una **cuenta activa**. El abono se aplica a las cuotas más antiguas, se registra en `pagos_venta`, `aplicaciones_pago_cuota` y el movimiento de caja/cuenta, y actualiza el historial al instante. Los pedidos web en línea se cobran desde **Pedidos**.
 - **Sorteo (panel temporal):** pestaña **Sorteo**. Lista las cuentas activas de la tienda con correo, fecha de alta, estado **Pendiente/Aprobado** y un campo para el usuario de Instagram (opcional, sirve para comprobar el comentario de la publicación). El interruptor aprueba o retira la cuenta del sorteo del 15 de diciembre y solo las aprobadas aparecen en la ruleta pública. Tiene filtros **Todos / Aprobados / Pendientes**, buscador y contador de aprobados en la barra inferior. RPC: `web_admin_sorteo_lista` y `web_admin_sorteo_participante` (con sesión) y `web_ruleta_participantes` (pública, solo nombres). Requiere `supabase/ruleta-participantes.sql`; si no está ejecutado, la pestaña lo indica y la ruleta mantiene el comportamiento anterior.
 - **Interfaz compacta:** las notas de ayuda se abren con el icono de información junto al título (flotante, sin ocupar espacio), el contador con su etiqueta (por ejemplo, «3 pedidos») va al lado del título, se quitaron los encabezados de sección y las acciones de las tarjetas usan botones compactos. El buscador y las acciones son más pequeños en móvil.
-- **Caché:** al modificar `css/pages/admin.css`, `js/pages/admin.js` o `js/pages/admin-login.js`, sube el `?v=` en `admin.html`/`admin-login.html`. Al modificar `js/components/promos.js`, sube su versión en `index.html` y `producto.html`.
+- **Caché:** el panel administrativo está retirado del sitio simplificado. Al modificar `shared/js/components/promos.js`, sube su versión en `index.html` y `pages/producto.html`.
 - **Avisos (notificaciones push):** pestaña **Avisos**. Muestra cuántos dispositivos tienen los avisos activados y un formulario con dos tipos:
   - **Mensaje:** título, mensaje y enlace opcional.
   - **Promoción:** eliges una promoción de la lista (aparecen **todas**, con su estado: activa, programada, pausada o vencida) y el aviso se arma solo con el producto, el precio de oferta, el enlace a la ficha y **la imagen de la promoción** (`/imagenes/promociones/...`); el título y el mensaje quedan editables. Si la promoción no está activa, el panel avisa de que en la tienda todavía no se ve.
   Debajo hay una **vista previa** de cómo se verá la notificación y el historial de los últimos envíos con imagen, entregados y errores. Se puede enviar a **todos los suscritos** o a **un cliente** concreto. Cada envío del historial tiene un botón **Reenviar** (mismos destinatarios, mismo texto y misma imagen, pidiendo confirmación) y lleva la cuenta de **cuántas veces se ha reenviado** con la fecha del último reenvío; los reenvíos no crean filas nuevas en el historial. Requiere ejecutar `supabase/notificaciones-push.sql` y desplegar la Edge Function `enviar-push` (ver sección 12). RPC: `web_admin_push_resumen`, `web_admin_promociones` y `web_admin_push_marcar_reenvio`.
-- **Rutas de hosting:** `_redirects`, `vercel.json` y `dev-server.php` ya incluyen `/tienda/admin`, `/tienda/admin-login` y sus variantes.
+- **Rutas de hosting:** `_redirects`, `vercel.json` y `dev-server.php` ya no publican `/tienda/admin` ni `/tienda/admin-login`: redirigen al inicio.
 - **Pruebas realizadas:** login real con un usuario temporal (borrado después), lectura de pedidos/promociones/cupones/repartidores/cuentas, creación de cupones y promociones de prueba (eliminados), detalle de pedido/cuenta, navegación, cierre de sesión y diseño a 390 px, 320 px y 268 px sin desbordamiento horizontal, con ayuda flotante, contador con etiqueta junto al título y acciones compactas. Se probó de punta a punta: aceptar/facturar efectivo con pago pendiente, aceptar/facturar online pagado, cobrar online pendiente, cancelar un aceptado sin factura, rollback por falta de stock, cierre de delivery con varios repartidores, los tres métodos y diferencia de arqueo, repartidores ya cerrados visibles en la tabla, panel **Detalles** con historial por repartidor, arqueo del repartidor con filtro de fechas y desglose diario, respuesta del arqueo en el ERP, vista compacta del repartidor y transición a enviado; los datos temporales se eliminaron y el saldo/caja quedaron restaurados.
 
 ## 11. Panel del repartidor
@@ -250,8 +273,8 @@ En el panel de Supabase:
 ## 12. Notificaciones push (celular y computadora)
 
 - **Qué hace:** el cliente activa los avisos en **Perfil → Notificaciones** y desde el panel se envían avisos con título, mensaje y enlace opcional a **todos los suscritos** o a **un cliente**. Hay dos tipos: **mensaje** libre y **promoción** (toma el producto, el precio de oferta, el enlace a la ficha y la imagen de cualquier promoción, esté activa o no; el aviso se muestra con foto grande en Android y Windows). Llegan como notificación del sistema en Android, iPhone/iPad, Windows, macOS y Linux, incluso con la tienda cerrada.
-- **Archivos:** `sw.js` (service worker, en la raíz del sitio para que cubra todas las rutas), `js/components/notificaciones.js` (permiso, suscripción y guardado), `js/pages/perfil.js` (interruptor y lista de dispositivos) y la pestaña **Avisos** de `admin.html`/`js/pages/admin.js`.
-- **Configuración:** `window.PUSH_CONFIG` en `js/core/supabase-config.js` guarda la **clave pública VAPID** y el nombre de la función. La privada **nunca** va en el repositorio.
+- **Archivos:** `sw.js` (service worker, en la raíz del sitio para que cubra todas las rutas), `shared/js/components/notificaciones.js` (permiso, suscripción y guardado), `features/account/js/perfil.js` (interruptor y lista de dispositivos) y la pestaña **Avisos** de `admin.html`/`js/pages/admin.js`.
+- **Configuración:** `window.PUSH_CONFIG` en `shared/js/core/supabase-config.js` guarda la **clave pública VAPID** y el nombre de la función. La privada **nunca** va en el repositorio.
 - **Paso 1 — SQL:** ejecutar `supabase/notificaciones-push.sql` en el SQL Editor. Crea `push_suscripciones`, `push_envios`, las RPC `web_push_guardar`, `web_push_eliminar`, `web_push_estado` (cliente) y `web_admin_push_resumen` (panel).
 - **Paso 2 — Edge Function:** crear la función `enviar-push` en Supabase (Edge Functions → Deploy a new function) pegando `supabase/functions/enviar-push/index.ts` y **desactivar «Verify JWT»** (la función valida el token del panel por su cuenta). Por CLI es más rápido:
   `npx supabase functions deploy enviar-push --project-ref <ref> --no-verify-jwt --yes`
@@ -264,9 +287,9 @@ En el panel de Supabase:
 ## 13. Compartir productos (WhatsApp, Facebook, Telegram)
 
 - **Qué hace:** al compartir `/producto?p=<id>` el preview muestra nombre, precio y la foto correcta. Si el producto tiene una **promoción activa** se usa la imagen de la promoción; si no, un lienzo **1:1 con fondo blanco** y la foto del producto.
-- **Por qué hace falta una Function:** esos servicios leen el HTML sin ejecutar JavaScript, así que los meta deben venir del servidor. `functions/producto.js` responde en `/producto`, toma `producto.html` y reemplaza `og:*`, `twitter:*`, `<title>` y `canonical`.
+- **Por qué hace falta una Function:** esos servicios leen el HTML sin ejecutar JavaScript, así que los meta deben venir del servidor. `functions/producto.js` responde en `/producto`, toma `pages/producto.html` y reemplaza `og:*`, `twitter:*`, `<title>` y `canonical`.
 - **Datos:** se leen de Supabase (`web_productos` y `web_promociones`, claves públicas) con 5 minutos de caché. Se respetan las fechas de la promoción.
-- **Imágenes:** `scripts/generar-og-productos.py` crea `imagenes/og/*.jpg` (1200×1200) y el manifiesto `data/og-productos.json`. **Ejecútalo cada vez que agregues productos, fotos o promociones** y sube el resultado al repositorio:
+- **Imágenes:** `scripts/generar-og-productos.py` crea `imagenes/og/*.jpg` (1200×1200) y el manifiesto `assets/data/og-productos.json`. **Ejecútalo cada vez que agregues productos, fotos o promociones** y sube el resultado al repositorio:
   `python scripts/generar-og-productos.py`
 - **Caché del preview:** WhatsApp y Facebook guardan el preview por URL. El `?v=` de la imagen se renueva al regenerar; para forzar uno nuevo comparte la URL con otro parámetro (`?p=5&v=2`) o espera a que expire.
 - **Dónde vive la Function:** en `functions/producto.js`, en la raíz del repositorio (Cloudflare Pages la compila junto al sitio). No hace falta copiarla dentro de `website-supabase/`.

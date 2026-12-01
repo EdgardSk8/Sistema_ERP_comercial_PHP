@@ -2,7 +2,7 @@
 -- Ejecutar en Supabase → SQL Editor. Requiere haber corrido antes admin-web.sql.
 --
 -- La clave privada VAPID NO vive aquí: es un secreto de la Edge Function enviar-push.
--- La pública está en website-supabase/js/core/supabase-config.js (window.PUSH_CONFIG).
+-- La pública está en website-supabase/shared/js/core/supabase-config.js (window.PUSH_CONFIG).
 
 create table if not exists public.push_suscripciones (
     id_suscripcion serial primary key,

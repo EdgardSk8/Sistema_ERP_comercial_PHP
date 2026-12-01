@@ -7,7 +7,7 @@ Todo se controla con **un solo interruptor**; no hay que tocar plantillas ni HTM
 
 ## 0 · El interruptor
 
-Archivo: `website-supabase/js/core/supabase-config.js`
+Archivo: `website-supabase/shared/shared/js/core/supabase-config.js`
 
 ```js
 window.TIENDA_APERTURA = {
@@ -115,7 +115,7 @@ pone `supabase-config.js` en el `<html>`.
 
    ```bash
    git status
-   git diff website-supabase/js/core/supabase-config.js
+   git diff website-supabase/shared/shared/js/core/supabase-config.js
    ```
 
    Debe decir `activa: false` y los HTML con un `?v=` nuevo.
@@ -182,10 +182,10 @@ y revisar que el bloque “Ruleta de Instagram” aparezca en la portada.
 
 | Archivo | Para qué |
 |---|---|
-| `js/core/supabase-config.js` | Interruptor `TIENDA_APERTURA` y clase `apertura-cerrada` |
-| `js/components/promos.js` | Aviso verde: textos, cuenta atrás, lazo y redes |
-| `index.html` · `producto.html` · `carrito.html` · `perfil.html` · `ayuda.html` | Marcas `data-acceso-cuenta` / `data-compra-online` |
-| `js/pages/tienda.js` | Botón “Agregar” de las tarjetas del catálogo |
-| `css/base/estilos.css` · `css/base/estilos-home.css` | Reglas que ocultan los botones en modo antes de abrir |
+| `shared/js/core/supabase-config.js` | Interruptor `TIENDA_APERTURA` y clase `apertura-cerrada` |
+| `shared/js/components/promos.js` | Aviso verde: textos, cuenta atrás, lazo y redes |
+| `index.html` · `pages/producto.html` · `pages/carrito.html` · `pages/ayuda.html` | Marcas `data-compra-online` |
+| `features/home/js/tienda.js` | Botón “Agregar” de las tarjetas del catálogo |
+| `shared/css/base/estilos.css` · `features/home/css/estilos-home.css` | Reglas que ocultan los botones en modo antes de abrir |
 | `scripts/tienda-apertura.mjs` | Abrir / cerrar la tienda y subir el `?v=` |
 | `supabase/ruleta-participantes.sql` | Tabla y RPC del panel de sorteo |

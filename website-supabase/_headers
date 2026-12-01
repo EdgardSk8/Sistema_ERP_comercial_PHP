@@ -5,43 +5,72 @@
   Cache-Control: no-cache
   X-Content-Type-Options: nosniff
 
-/site.webmanifest
+/assets/site.webmanifest
   Cache-Control: no-cache
 
-/css/*
+/tienda/recursos/assets/site.webmanifest
+  Cache-Control: no-cache
+
+# HTML interno: no indexar la carpeta, las URLs públicas son las limpias.
+/pages/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
+/assets/icons/*
   Cache-Control: public, max-age=31536000, immutable
   X-Content-Type-Options: nosniff
 
-/js/*
+/tienda/recursos/assets/icons/*
   Cache-Control: public, max-age=31536000, immutable
   X-Content-Type-Options: nosniff
 
-/fonts/*
+/assets/brand/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/tienda/recursos/assets/brand/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/tienda/recursos/assets/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/og/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/tienda/recursos/assets/og/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
-/img/*
+/tienda/recursos/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 
-/imagenes/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/data/*
+/assets/data/*
   Cache-Control: public, max-age=300, must-revalidate
 
-# Rutas antiguas /tienda/recursos/* que Pages reescribe a /*.
-/tienda/recursos/css/*
-  Cache-Control: public, max-age=31536000, immutable
+/tienda/recursos/assets/data/*
+  Cache-Control: public, max-age=300, must-revalidate
 
-/tienda/recursos/js/*
+/shared/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
 
-/tienda/recursos/fonts/*
+/tienda/recursos/shared/*
   Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
 
-/tienda/recursos/img/*
+/features/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
 
-/tienda/recursos/imagenes/*
+/tienda/recursos/features/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+/imagenes/*
   Cache-Control: public, max-age=31536000, immutable

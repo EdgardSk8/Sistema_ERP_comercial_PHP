@@ -679,7 +679,8 @@ span.flatpickr-weekday{color:var(--fp-calendar-muted)}
     display:flex;
     flex-direction:column;
     min-height:0;
-    overflow:hidden;
+    overflow-y:auto;
+    overflow-x:hidden;
     padding:var(--space-3);
     background:var(--bg);
 }

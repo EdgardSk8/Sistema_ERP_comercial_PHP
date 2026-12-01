@@ -24,7 +24,7 @@ class WebsiteController extends Controller
 
     public function productoVista(): BinaryFileResponse
     {
-        return response()->file(base_path('website-supabase/producto.html'), [
+        return response()->file(base_path('website-supabase/pages/producto.html'), [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
         ]);
@@ -32,23 +32,7 @@ class WebsiteController extends Controller
 
     public function carritoVista(): BinaryFileResponse
     {
-        return response()->file(base_path('website-supabase/carrito.html'), [
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Cache-Control' => 'no-cache',
-        ]);
-    }
-
-    public function perfilVista(): BinaryFileResponse
-    {
-        return response()->file(base_path('website-supabase/perfil.html'), [
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Cache-Control' => 'no-cache',
-        ]);
-    }
-
-    public function loginVista(): BinaryFileResponse
-    {
-        return response()->file(base_path('website-supabase/login.html'), [
+        return response()->file(base_path('website-supabase/pages/carrito.html'), [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
         ]);
@@ -56,7 +40,7 @@ class WebsiteController extends Controller
 
     public function ayudaVista(): BinaryFileResponse
     {
-        return response()->file(base_path('website-supabase/ayuda.html'), [
+        return response()->file(base_path('website-supabase/pages/ayuda.html'), [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
         ]);
@@ -64,7 +48,7 @@ class WebsiteController extends Controller
 
     public function quienesSomosVista(): BinaryFileResponse
     {
-        return response()->file(base_path('website-supabase/quienes-somos.html'), [
+        return response()->file(base_path('website-supabase/pages/quienes-somos.html'), [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
         ]);
@@ -72,7 +56,7 @@ class WebsiteController extends Controller
 
     public function terminosVista(): BinaryFileResponse
     {
-        return response()->file(base_path('website-supabase/terminos.html'), [
+        return response()->file(base_path('website-supabase/pages/terminos.html'), [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
         ]);

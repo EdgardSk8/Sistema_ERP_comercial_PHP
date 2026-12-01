@@ -7,25 +7,17 @@
     if (window.TEMA_NAVIDAD === false) {
         document.documentElement.classList.remove('tema-navidad');
         document.querySelectorAll('img.marca__logo, img.acceso__logo').forEach((imagen) => {
-            imagen.src = '/tienda/recursos/img/minilogo.png?v=20261102d';
+            imagen.src = '/tienda/recursos/assets/brand/minilogo.png?v=20261102d';
         });
     }
 
     if (window.TEMA_NAVIDAD !== false) {
-        const logoMini = '/tienda/recursos/img/logonavidad-mini.png?v=20261102d';
-        const favicon = '/tienda/recursos/img/favicon-navidad.png?v=20261030h';
-        const touchIcon = '/tienda/recursos/img/apple-touch-navidad.png?v=20261030h';
+        const logoMini = '/tienda/recursos/assets/brand/logonavidad-mini.png?v=20261102d';
 
+        /* Los iconos de la app (favicon y apple-touch-icon) NO cambian con el tema:
+           deben ser siempre el logo de la tienda. */
         document.querySelectorAll('img.marca__logo, img.acceso__logo').forEach((imagen) => {
             imagen.src = logoMini;
-        });
-
-        document.querySelectorAll('link[rel="icon"]').forEach((enlace) => {
-            enlace.href = favicon;
-        });
-
-        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((enlace) => {
-            enlace.href = touchIcon;
         });
 
         const metaTema = document.querySelector('meta[name="theme-color"]');
@@ -508,7 +500,7 @@
         evento.preventDefault();
 
         if (!window.clienteTienda) {
-            window.location.href = `${urlTienda('perfil')}#perfil`;
+            window.location.href = urlTienda();
             return;
         }
 
@@ -542,7 +534,7 @@
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: `${window.location.origin}${urlTienda('login')}`,
+                    redirectTo: `${window.location.origin}${urlTienda()}`,
                     queryParams: { prompt: 'select_account' },
                 },
             });
@@ -625,7 +617,7 @@
             email: correo,
             password,
             options: {
-                emailRedirectTo: `${window.location.origin}${urlTienda('login')}`,
+                emailRedirectTo: `${window.location.origin}${urlTienda()}`,
                 data: datosCuenta,
             },
         });

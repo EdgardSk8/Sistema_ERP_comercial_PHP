@@ -10,9 +10,9 @@
 /tienda/trabajador     /trabajador   301
 /tienda/trabajador/perfil  /trabajador/perfil  301
 /tienda/trabaja-con-nosotros  /trabaja-con-nosotros 301
-/tienda/admin          /admin        301
-/tienda/admin/         /admin        301
-/tienda/admin-login    /admin-login  301
+/tienda/admin          /             301
+/tienda/admin/         /             301
+/tienda/admin-login    /             301
 /tienda/ayuda          /ayuda        301
 /tienda/quienes-somos  /quienes-somos 301
 /tienda/terminos       /terminos     301
@@ -20,14 +20,76 @@
 /tienda/producto/*     /producto?p=:splat  301
 /tienda/recursos/*     /:splat       200
 
-# Sin cuentas de cliente: login y perfil quedan bloqueados (el panel del ERP sigue en /admin-login)
+# Páginas internas (HTML en pages/) servidas con URLs limpias
+/producto              /pages/producto             200
+/carrito               /pages/carrito              200
+/ayuda                 /pages/ayuda                200
+/quienes-somos         /pages/quienes-somos        200
+/terminos              /pages/terminos             200
+/trabaja-con-nosotros  /pages/trabaja-con-nosotros  200
+/trabajador            /pages/trabajador           200
+/trabajador/perfil     /pages/trabajador/perfil    200
+
+# Sin cuentas de cliente ni panel administrativo
 /login                 /             301
 /perfil                /             301
+/admin                 /             301
+/admin/                /             301
+/admin-login           /             301
+/admin.html            /             301
+/admin-login.html      /             301
+/pages/login           /             301
+/pages/perfil          /             301
+/login.html            /             301
+/perfil.html           /             301
+/pages/login.html      /             301
+/pages/perfil.html     /             301
 
 # Archivos internos que no deben publicarse
 /dev-server.php        /             301
-/README.md             /             301
-/NOTAS-PENDIENTES.md   /             301
-/TEMA-NAVIDAD.md       /             301
+/docs/*                /             301
 /vercel.json           /             301
-/_backup/*             /             301
+/legacy/*              /             301
+/_headers              /             301
+/_redirects            /             301
+
+# Compatibilidad con rutas antiguas de assets
+/favicon.ico               /tienda/recursos/assets/icons/favicon.ico 301
+/favicon.svg               /tienda/recursos/assets/icons/favicon.svg 301
+/favicon-16x16.png         /tienda/recursos/assets/icons/favicon-16x16.png 301
+/favicon-32x32.png         /tienda/recursos/assets/icons/favicon-32x32.png 301
+/apple-touch-icon.png      /tienda/recursos/assets/icons/apple-touch-icon.png 301
+/icon-192.png              /tienda/recursos/assets/icons/icon-192.png 301
+/icon-512.png              /tienda/recursos/assets/icons/icon-512.png 301
+/icon-maskable-512.png     /tienda/recursos/assets/icons/icon-maskable-512.png 301
+/mstile-150x150.png        /tienda/recursos/assets/icons/mstile-150x150.png 301
+/browserconfig.xml         /tienda/recursos/assets/icons/browserconfig.xml 301
+/site.webmanifest          /tienda/recursos/assets/site.webmanifest 301
+/og/*                      /assets/og/:splat 301
+/img/minilogo.png          /assets/brand/minilogo.png 301
+/img/logonavidad-mini.png  /assets/brand/logonavidad-mini.png 301
+/img/logo2.webp            /assets/brand/logo2.webp 301
+/img/logonavidad.jpg       /assets/brand/logonavidad.jpg 301
+/img/apple-touch-navidad.png /assets/icons/navidad/apple-touch-navidad.png 301
+/img/favicon-navidad.png   /assets/icons/navidad/favicon-navidad.png 301
+/img/*                     /assets/images/:splat 301
+/fonts/*                   /assets/fonts/:splat 301
+/data/*                    /assets/data/:splat 301
+/css/base/chiky.css        /shared/css/components/chiky.css 301
+/css/base/estilos-home.css /features/home/css/estilos-home.css 301
+/css/base/*                /shared/css/base/:splat 301
+/css/pages/informacion.css /features/info/css/informacion.css 301
+/css/pages/login.css       /features/account/css/login.css 301
+/css/pages/perfil.css      /features/account/css/perfil.css 301
+/css/pages/trabaja-con-nosotros.css /features/jobs/css/trabaja-con-nosotros.css 301
+/css/pages/trabajador.css  /features/worker/css/trabajador.css 301
+/js/core/*                 /shared/js/core/:splat 301
+/js/components/*           /shared/js/components/:splat 301
+/js/pages/tienda.js        /features/home/js/tienda.js 301
+/js/pages/producto.js      /features/product/js/producto.js 301
+/js/pages/carrito-vista.js /features/cart/js/carrito-vista.js 301
+/js/pages/ayuda.js         /features/info/js/ayuda.js 301
+/js/pages/perfil-trabajador.js /features/jobs/js/perfil-trabajador.js 301
+/js/pages/trabaja-con-nosotros.js /features/jobs/js/trabaja-con-nosotros.js 301
+/js/pages/trabajador.js    /features/worker/js/trabajador.js 301
+/js/pages/trabajador-perfil.js /features/worker/js/trabajador-perfil.js 301

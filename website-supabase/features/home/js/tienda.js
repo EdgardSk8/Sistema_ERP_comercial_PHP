@@ -3,8 +3,8 @@
    ╚══════════════════════════════════════════════════════════════╝ */
 
 const API_PRODUCTOS = '/tienda/api/productos';
-const IMAGEN_FALLBACK = '/tienda/recursos/img/producto.png';
-const TALLAS_REFERENCIA = '/tienda/recursos/data/tallas.json';
+const IMAGEN_FALLBACK = '/tienda/recursos/assets/images/producto.png';
+const TALLAS_REFERENCIA = '/tienda/recursos/assets/data/tallas.json';
 
 window.favoritosTienda = new Set();
 
@@ -920,7 +920,7 @@ function iniciarCatalogo(productos, tallasReferencia) {
             : sinDeseos
                 ? (deseosAutenticado
                     ? 'No tienes productos en tu lista de deseos.'
-                    : 'Inicia sesión para ver tu lista de deseos.')
+                    : 'Esta lista no está disponible.')
                 : sinDescuentos
                     ? 'No hay productos en descuento por ahora.'
                     : hayFiltro
@@ -1653,8 +1653,7 @@ document.addEventListener('click', async (evento) => {
     const sesion = await window.sesionTiendaPromise;
 
     if (!sesion?.autenticado) {
-        tiendaToast('Inicia sesión para guardar tus favoritos.', 'aviso');
-        window.location.href = `${urlTienda('perfil')}#perfil`;
+        tiendaToast('Los favoritos no están disponibles en esta versión.', 'aviso');
         return;
     }
 

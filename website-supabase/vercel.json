@@ -2,52 +2,119 @@
   "rewrites": [
     { "source": "/tienda", "destination": "/index.html" },
     { "source": "/tienda/", "destination": "/index.html" },
-    { "source": "/tienda/login", "destination": "/login.html" },
-    { "source": "/tienda/carrito", "destination": "/carrito.html" },
-    { "source": "/tienda/perfil", "destination": "/perfil.html" },
-    { "source": "/tienda/trabajador", "destination": "/trabajador.html" },
-    { "source": "/trabajador", "destination": "/trabajador.html" },
-    { "source": "/tienda/trabajador/perfil", "destination": "/trabajador/perfil.html" },
-    { "source": "/trabajador/perfil", "destination": "/trabajador/perfil.html" },
-    { "source": "/tienda/admin", "destination": "/admin.html" },
-    { "source": "/tienda/admin/", "destination": "/admin.html" },
-    { "source": "/tienda/admin-login", "destination": "/admin-login.html" },
-    { "source": "/tienda/admin-login/", "destination": "/admin-login.html" },
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/admin/", "destination": "/admin.html" },
-    { "source": "/admin-login", "destination": "/admin-login.html" },
-    { "source": "/tienda/trabaja-con-nosotros", "destination": "/trabaja-con-nosotros.html" },
-    { "source": "/trabaja-con-nosotros", "destination": "/trabaja-con-nosotros.html" },
-    { "source": "/tienda/ayuda", "destination": "/ayuda.html" },
-    { "source": "/tienda/quienes-somos", "destination": "/quienes-somos.html" },
-    { "source": "/tienda/terminos", "destination": "/terminos.html" },
-    { "source": "/quienes-somos", "destination": "/quienes-somos.html" },
-    { "source": "/terminos", "destination": "/terminos.html" },
-    { "source": "/producto", "destination": "/producto.html" },
-    { "source": "/tienda/producto/:id", "destination": "/producto.html" },
+    { "source": "/tienda/carrito", "destination": "/pages/carrito.html" },
+    { "source": "/tienda/trabajador", "destination": "/pages/trabajador.html" },
+    { "source": "/trabajador", "destination": "/pages/trabajador.html" },
+    { "source": "/tienda/trabajador/perfil", "destination": "/pages/trabajador/perfil.html" },
+    { "source": "/trabajador/perfil", "destination": "/pages/trabajador/perfil.html" },
+    { "source": "/tienda/trabaja-con-nosotros", "destination": "/pages/trabaja-con-nosotros.html" },
+    { "source": "/trabaja-con-nosotros", "destination": "/pages/trabaja-con-nosotros.html" },
+    { "source": "/tienda/ayuda", "destination": "/pages/ayuda.html" },
+    { "source": "/tienda/quienes-somos", "destination": "/pages/quienes-somos.html" },
+    { "source": "/tienda/terminos", "destination": "/pages/terminos.html" },
+    { "source": "/quienes-somos", "destination": "/pages/quienes-somos.html" },
+    { "source": "/terminos", "destination": "/pages/terminos.html" },
+    { "source": "/carrito", "destination": "/pages/carrito.html" },
+    { "source": "/ayuda", "destination": "/pages/ayuda.html" },
+    { "source": "/producto", "destination": "/pages/producto.html" },
+    { "source": "/tienda/producto/:id", "destination": "/pages/producto.html" },
     { "source": "/tienda/recursos/:path*", "destination": "/:path*" }
+  ],
+  "redirects": [
+    { "source": "/login", "destination": "/", "permanent": true },
+    { "source": "/tienda/login", "destination": "/", "permanent": true },
+    { "source": "/perfil", "destination": "/", "permanent": true },
+    { "source": "/tienda/perfil", "destination": "/", "permanent": true },
+    { "source": "/pages/login", "destination": "/", "permanent": true },
+    { "source": "/pages/perfil", "destination": "/", "permanent": true }
   ],
   "headers": [
     {
-      "source": "/css/(.*)",
+      "source": "/assets/icons/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/js/(.*)",
+      "source": "/tienda/recursos/assets/icons/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/assets/brand/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/img/(.*)",
+      "source": "/tienda/recursos/assets/brand/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/tienda/recursos/assets/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/og/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/tienda/recursos/assets/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/tienda/recursos/assets/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/shared/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/tienda/recursos/shared/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/features/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/tienda/recursos/features/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
@@ -62,12 +129,6 @@
       "source": "/tienda/recursos/imagenes/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/data/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
       ]
     }
   ]

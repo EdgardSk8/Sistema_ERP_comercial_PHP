@@ -3,8 +3,8 @@
    ║  Recibe las notificaciones push y abre la tienda al tocarlas. ║
    ╚══════════════════════════════════════════════════════════════╝ */
 
-const ICONO = '/icon-192.png';
-const INSIGNIA = '/favicon-32x32.png';
+const ICONO = '/tienda/recursos/assets/icons/icon-192.png';
+const INSIGNIA = '/tienda/recursos/assets/icons/favicon-32x32.png';
 const TITULO_POR_DEFECTO = 'Tellez Nic Store';
 
 self.addEventListener('install', () => {

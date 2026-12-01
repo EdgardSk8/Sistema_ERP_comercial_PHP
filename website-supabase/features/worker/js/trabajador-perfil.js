@@ -93,7 +93,7 @@
 
     const telefono = (dato) => String(dato ?? '').replace(/\D/g, '');
 
-    function mostrarBloqueo(titulo, mensaje, enlace = '/tienda/perfil#trabajo', textoEnlace = 'Ir a configuración') {
+    function mostrarBloqueo(titulo, mensaje, enlace = '/tienda', textoEnlace = 'Volver a la tienda') {
         cargando.hidden = true;
         panel.hidden = true;
         bloqueo.hidden = false;
@@ -414,7 +414,7 @@
             const cliente = sesion?.cliente || window.clienteTienda || null;
 
             if (!cliente) {
-                window.location.replace(`/tienda/login?redirect=${encodeURIComponent('/tienda/trabajador/perfil')}`);
+                window.location.replace('/tienda');
                 return;
             }
 

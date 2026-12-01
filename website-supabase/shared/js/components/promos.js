@@ -249,7 +249,7 @@
                 return;
             }
 
-            const respuesta = await fetch('/tienda/recursos/data/promociones.json', {
+            const respuesta = await fetch('/tienda/recursos/assets/data/promociones.json', {
                 cache: 'no-store',
                 headers: { Accept: 'application/json' },
             });

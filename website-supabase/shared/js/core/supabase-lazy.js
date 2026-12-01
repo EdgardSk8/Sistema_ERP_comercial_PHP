@@ -5,8 +5,8 @@
 
 (() => {
     const SUPABASE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-    const CONFIG_URL = '/tienda/recursos/js/core/supabase-config.js';
-    const API_URL = '/tienda/recursos/js/core/supabase-api.js?v=20261123a';
+    const CONFIG_URL = '/tienda/recursos/shared/js/core/supabase-config.js';
+    const API_URL = '/tienda/recursos/shared/js/core/supabase-api.js?v=20261201b';
 
     let carga = null;
 

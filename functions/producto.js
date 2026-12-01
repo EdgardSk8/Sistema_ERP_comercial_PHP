@@ -2,7 +2,7 @@
  * Cloudflare Pages Function · /producto
  *
  * WhatsApp, Facebook y Telegram no ejecutan JavaScript: leen el HTML tal cual.
- * Esta Function entrega `producto.html` con los meta del producto pedido
+ * Esta Function entrega `pages/producto.html` con los meta del producto pedido
  * (`?p=`) y elige la imagen para el preview:
  *
  *   1. Si el producto tiene una promoción activa → imagen de la promoción.
@@ -70,7 +70,7 @@ async function cargarDatos(env, origen) {
 
 async function leerManifiesto(env, origen) {
   try {
-    const respuesta = await env.ASSETS.fetch(new URL('/data/og-productos.json', origen).toString());
+    const respuesta = await env.ASSETS.fetch(new URL('/assets/data/og-productos.json', origen).toString());
     if (!respuesta.ok) return null;
     return await respuesta.json();
   } catch {
@@ -172,7 +172,7 @@ async function responder(contexto) {
   const { request, env } = contexto;
   const url = new URL(request.url);
 
-  const respuestaHtml = await env.ASSETS.fetch(new URL('/producto.html', url.origin).toString());
+  const respuestaHtml = await env.ASSETS.fetch(new URL('/pages/producto.html', url.origin).toString());
   if (!respuestaHtml.ok) return respuestaHtml;
 
   const html = await respuestaHtml.text();

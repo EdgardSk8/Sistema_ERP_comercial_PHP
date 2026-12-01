@@ -1,5 +1,5 @@
 /* Genera el par de claves VAPID que usan las notificaciones push.
-   - La PÚBLICA va en website-supabase/js/core/supabase-config.js (window.PUSH_CONFIG.clavePublica).
+   - La PÚBLICA va en website-supabase/shared/js/core/supabase-config.js (window.PUSH_CONFIG.clavePublica).
    - La PRIVADA se guarda como secreto en Supabase: VAPID_PRIVATE_KEY (Edge Function enviar-push).
    Uso: node scripts/generar-claves-push.mjs */
 

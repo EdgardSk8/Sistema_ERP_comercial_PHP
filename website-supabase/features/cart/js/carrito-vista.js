@@ -2,7 +2,7 @@
    ║  Tienda · Vista del carrito                                   ║
    ╚══════════════════════════════════════════════════════════════╝ */
 
-const IMAGEN_FALLBACK = '/tienda/recursos/img/producto.png';
+const IMAGEN_FALLBACK = '/tienda/recursos/assets/images/producto.png';
 const WHATSAPP_TIENDA = '50589142260';
 
 let descuentoCliente = null;
@@ -708,7 +708,7 @@ function pintarEntregaInfo(mensaje = '') {
     }
 
     if (!envioDetalle) {
-        info.innerHTML = 'Esta dirección no tiene ubicación. <a href="/tienda/perfil#direcciones">Edita la dirección</a> y marca tu ubicación para calcular el envío.';
+        info.innerHTML = 'Esta dirección no tiene ubicación. Escríbenos por WhatsApp para coordinar la entrega.';
         return;
     }
 
@@ -1006,7 +1006,7 @@ async function cargarEntrega(sesion) {
         direccionEntrega = null;
         envio = 0;
         envioDetalle = null;
-        pintarEntregaInfo('No tienes direcciones guardadas. <a href="/tienda/perfil#direcciones">Agrega una dirección</a> para calcular el envío.');
+        pintarEntregaInfo('No hay direcciones guardadas. Escríbenos por WhatsApp para coordinar la entrega.');
         actualizarResumen();
         return;
     }
@@ -1517,7 +1517,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tiendaToast(`Pedido ${numero} recibido. Te confirmaremos cuando llegue el pago.`, 'exito');
 
             setTimeout(() => {
-                window.location.href = `${urlTienda('perfil')}#pedidos`;
+                window.location.href = urlTienda();
             }, 1200);
         } catch (error) {
             const errores = error?.data?.errors;

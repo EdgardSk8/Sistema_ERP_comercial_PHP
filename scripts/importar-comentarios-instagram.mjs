@@ -1,6 +1,6 @@
 /**
  * Convierte los comentarios de una publicación de Instagram en la lista
- * de participantes de la ruleta (website-supabase/data/ruleta-instagram.json).
+ * de participantes de la ruleta (website-supabase/assets/data/ruleta-instagram.json).
  *
  * Uso:
  *   node scripts/importar-comentarios-instagram.mjs comentarios.json \
@@ -21,7 +21,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SALIDA = resolve(RAIZ, 'website-supabase/data/ruleta-instagram.json');
+const SALIDA = resolve(RAIZ, 'website-supabase/assets/data/ruleta-instagram.json');
 
 const argumentos = process.argv.slice(2);
 const entrada = argumentos.find((arg) => !arg.startsWith('--'));
@@ -106,4 +106,4 @@ const salida = {
 
 await writeFile(SALIDA, `${JSON.stringify(salida, null, 2)}\n`, 'utf8');
 
-console.log(`${participantes.length} participantes escritos en website-supabase/data/ruleta-instagram.json`);
+console.log(`${participantes.length} participantes escritos en website-supabase/assets/data/ruleta-instagram.json`);

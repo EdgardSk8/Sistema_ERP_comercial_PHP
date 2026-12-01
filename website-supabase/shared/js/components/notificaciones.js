@@ -138,7 +138,7 @@
 
         registro.showNotification('Notificaciones activadas', {
             body: 'Te avisaremos de las novedades de Tellez Nic Store en este dispositivo.',
-            icon: '/icon-192.png',
+            icon: '/tienda/recursos/assets/icons/icon-192.png',
             badge: '/favicon-32x32.png',
             tag: 'tellez-bienvenida',
             data: { url: '/' },

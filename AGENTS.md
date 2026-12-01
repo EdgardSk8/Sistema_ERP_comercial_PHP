@@ -192,7 +192,7 @@ Las versiones fijadas y el subconjunto de API que usa el proyecto están en
 Flatpickr, Chart.js, Splide, Turbo, supabase-js e iconos).
 
 1. Antes de tocar una librería, lee **solo** su chuleta; no la documentación completa.
-2. Busca primero el patrón ya usado en `resources/js` o `website-supabase/js`.
+2. Busca primero el patrón ya usado en `resources/js` o `website-supabase/shared/js`.
 3. Versiones: `config/assets.php` (ERP) y la etiqueta `<script>`/`<link>` + `?v=` (tienda).
 
 ---

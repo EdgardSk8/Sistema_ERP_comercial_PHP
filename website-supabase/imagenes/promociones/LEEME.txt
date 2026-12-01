@@ -5,7 +5,7 @@ Fotos de productos y descuentos
    descuento-navidad.jpg
    combo-zapatos.jpg
 
-2. Agrégalas en data/promociones.json:
+2. Agrégalas en assets/data/promociones.json:
 
 [
   {
