@@ -14,13 +14,18 @@ use App\Models\MovimientoCaja;
 use App\Models\MovimientoCuenta;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
+use App\Models\ProductoVariacion;
 use App\Models\Proveedor;
+use App\Models\Talla;
 use App\Models\TipoFactura;
 use App\Models\TipoGasto;
+use App\Models\TipoTalla;
 use App\Models\VariacionTalla;
 use App\Services\CosteoInventarioService;
 use App\Support\Busqueda;
+use App\Support\CacheVariaciones;
 use App\Support\DataTableServidor;
+use App\Support\SkuVariacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +34,8 @@ use Illuminate\Support\Facades\Validator;
 
 class CompraController extends Controller
 {
+    private const TALLAS_CALZADO_COMPRA = ['36', '37', '38', '39', '40', '41', '42', '43', '44'];
+
     /*  ╔═══════════ Registrar Compra ════════════╗
         ╚═════════════════════════════════════════╝ */
     public function RegistrarCompra(Request $request)
@@ -48,6 +55,8 @@ class CompraController extends Controller
                 'carrito' => 'required|array|min:1',
                 'carrito.*.id' => 'required|exists:productos,id_producto',
                 'carrito.*.id_variacion_talla' => 'nullable|exists:variacion_tallas,id_variacion_talla',
+                'carrito.*.id_variacion' => 'nullable|integer|exists:producto_variaciones,id_variacion',
+                'carrito.*.id_talla' => 'nullable|integer|exists:tallas,id_talla',
                 'carrito.*.cantidad' => 'required|numeric|min:1',
                 'carrito.*.precio' => 'required|numeric|min:0',
                 'gastos' => 'nullable|array',
@@ -59,11 +68,28 @@ class CompraController extends Controller
             if ($validator->fails()) {
                 // Para toast, devolvemos solo el primer error o un mensaje general
                 $mensaje = $validator->errors()->first() ?? 'Datos inválidos';
+                DB::rollBack();
 
                 return response()->json([
                     'success' => false,
                     'mensaje' => $mensaje,
                 ], 422);
+            }
+
+            foreach ($request->input('carrito', []) as $item) {
+                $idVariacion = $item['id_variacion'] ?? null;
+                $idTalla = $item['id_talla'] ?? null;
+                $tieneVariacion = $idVariacion !== null && $idVariacion !== '';
+                $tieneTalla = $idTalla !== null && $idTalla !== '';
+
+                if ($tieneVariacion !== $tieneTalla) {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'success' => false,
+                        'mensaje' => 'La talla nueva debe incluir su variación y su talla.',
+                    ], 422);
+                }
             }
 
             // =====================
@@ -143,6 +169,9 @@ class CompraController extends Controller
             // =====================
             // 5️⃣ DETALLES, STOCK Y KARDEX
             // =====================
+            $seActualizoInventarioVariacion = false;
+            $tipoTallaCalzadoId = null;
+
             foreach ($request->carrito as $item) {
                 $producto = Producto::where('id_producto', $item['id'])->lockForUpdate()->first();
                 $cantidad = $item['cantidad'];
@@ -156,15 +185,71 @@ class CompraController extends Controller
                 $costoUnitarioReal = (float) $precio + ($cantidad > 0 ? $gastoProrrateado / $cantidad : 0);
 
                 $variacionTalla = null;
-                if (! empty($item['id_variacion_talla'])) {
+                $idVariacionTalla = $item['id_variacion_talla'] ?? null;
+                $idVariacion = $item['id_variacion'] ?? null;
+                $idTalla = $item['id_talla'] ?? null;
+
+                if (! empty($idVariacionTalla)) {
                     $variacionTalla = VariacionTalla::with(['variacion', 'talla'])
-                        ->where('id_variacion_talla', $item['id_variacion_talla'])
+                        ->where('id_variacion_talla', $idVariacionTalla)
                         ->whereHas('variacion', function ($query) use ($producto) {
                             $query->where('id_producto', $producto->id_producto)
                                 ->where('estado_variacion', 1);
                         })->lockForUpdate()->first();
                     if (! $variacionTalla) {
-                        throw new \Exception('La variante seleccionada ya no está disponible');
+                        throw new \DomainException('La variante seleccionada ya no está disponible.');
+                    }
+                } elseif ($idVariacion !== null && $idTalla !== null) {
+                    $tipoTallaCalzadoId ??= $this->idTipoTallaCalzado();
+                    $producto->loadMissing('categoria');
+
+                    if (
+                        $producto->sin_tallas
+                        || (int) ($producto->categoria?->id_tipo_talla ?? 0) !== $tipoTallaCalzadoId
+                    ) {
+                        throw new \DomainException('Solo se pueden crear tallas nuevas para productos de calzado.');
+                    }
+
+                    $variacion = ProductoVariacion::where('id_variacion', $idVariacion)
+                        ->where('id_producto', $producto->id_producto)
+                        ->where('estado_variacion', 1)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $variacion) {
+                        throw new \DomainException('La variación seleccionada ya no está disponible.');
+                    }
+
+                    $talla = Talla::where('id_talla', $idTalla)
+                        ->where('id_tipo_talla', $tipoTallaCalzadoId)
+                        ->where('estado_talla', 1)
+                        ->whereIn('talla', self::TALLAS_CALZADO_COMPRA)
+                        ->first();
+
+                    if (! $talla) {
+                        throw new \DomainException('La talla seleccionada no está disponible para calzado.');
+                    }
+
+                    $variacionTalla = VariacionTalla::with(['variacion', 'talla'])
+                        ->where('id_variacion', $variacion->id_variacion)
+                        ->where('id_talla', $talla->id_talla)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $variacionTalla) {
+                        $variacionTalla = VariacionTalla::create([
+                            'id_variacion' => $variacion->id_variacion,
+                            'id_talla' => $talla->id_talla,
+                            'stock' => 0,
+                            'sku' => SkuVariacion::generar(
+                                $producto->nombre_producto,
+                                $variacion->color,
+                                $talla->talla
+                            ),
+                            'precio_compra' => $producto->precio_compra,
+                            'precio_venta' => $producto->precio_venta,
+                        ]);
+                        $variacionTalla->load(['variacion', 'talla']);
                     }
                 }
 
@@ -180,13 +265,16 @@ class CompraController extends Controller
                     'precio_unitario_compra' => $precio,
                     'subtotal_detalle_compra' => $precio * $cantidad,
                     'gastos_detalle_compra' => $gastoProrrateado,
+                    'stock_general_actualizado' => $variacionTalla !== null,
                 ]);
 
                 // 📦 Stock: solo se mueve la existencia. El precio de compra del
                 // catálogo NO se modifica (queda como referencia del usuario).
                 if ($variacionTalla) {
                     $variacionTalla->increment('stock', $cantidad);
+                    $producto->increment('stock_actual', $cantidad);
                     $stockResultante = $variacionTalla->fresh()->stock;
+                    $seActualizoInventarioVariacion = true;
                 } else {
                     $producto->increment('stock_actual', $cantidad);
                     $stockResultante = $producto->fresh()->stock_actual;
@@ -206,6 +294,7 @@ class CompraController extends Controller
                 // Registrar KARDEX
                 MovimientoInventario::create([
                     'id_producto' => $producto->id_producto,
+                    'id_variacion_talla' => $variacionTalla?->id_variacion_talla,
                     'tipo_movimiento' => 'ENTRADA',
                     'cantidad_movimiento' => $cantidad,
                     'stock_resultante' => $stockResultante,
@@ -289,6 +378,10 @@ class CompraController extends Controller
 
             DB::commit();
 
+            if ($seActualizoInventarioVariacion) {
+                CacheVariaciones::olvidarDetalle();
+            }
+
             // =====================
             // 7️⃣ MENSAJE EXITOSO
             // =====================
@@ -296,6 +389,14 @@ class CompraController extends Controller
                 'success' => true,
                 'mensaje' => 'Compra registrada correctamente',
             ]);
+
+        } catch (\DomainException $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'mensaje' => $e->getMessage(),
+            ], 422);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -630,12 +731,23 @@ class CompraController extends Controller
                 ], 400);
             }
 
+            $tipoTallaCalzadoId = $this->idTipoTallaCalzado();
+            $tallasCalzado = Talla::where('id_tipo_talla', $tipoTallaCalzadoId)
+                ->where('estado_talla', 1)
+                ->whereIn('talla', self::TALLAS_CALZADO_COMPRA)
+                ->orderBy('orden_talla')
+                ->get(['id_talla', 'talla']);
+
             // 🔎 CONSULTA BASE
-            $query = Producto::with(['impuestoProducto', 'variaciones' => function ($variaciones) {
-                $variaciones->where('estado_variacion', 1)->with(['tallas.talla' => function ($tallas) {
-                    $tallas->where('estado_talla', 1);
-                }]);
-            }]);
+            $query = Producto::with([
+                'impuestoProducto',
+                'categoria',
+                'variaciones' => function ($variaciones) {
+                    $variaciones->where('estado_variacion', 1)->with(['tallas.talla' => function ($tallas) {
+                        $tallas->where('estado_talla', 1);
+                    }]);
+                },
+            ]);
 
             // FILTRO POR ESTADO
 
@@ -647,10 +759,11 @@ class CompraController extends Controller
             }
 
             // BÚSQUEDA (Select2 usa "q")
-            if ($request->filled('q')) {
-                $busqueda = $request->q;
+            if ($request->filled('q') && trim((string) $request->q) !== '') {
+                $busqueda = trim((string) $request->q);
+                $esBusquedaTallaCalzado = in_array($busqueda, self::TALLAS_CALZADO_COMPRA, true);
 
-                $query->where(function ($q) use ($busqueda) {
+                $query->where(function ($q) use ($busqueda, $esBusquedaTallaCalzado, $tipoTallaCalzadoId) {
                     Busqueda::aplicarLike($q, 'nombre_producto', $busqueda);
                     Busqueda::aplicarLike($q, 'descripcion_producto', $busqueda, 'or');
 
@@ -667,6 +780,14 @@ class CompraController extends Controller
                             fn ($talla) => Busqueda::aplicarLike($talla, 'talla', $busqueda)
                         );
                     });
+
+                    if ($esBusquedaTallaCalzado) {
+                        $q->orWhere(function ($calzado) use ($tipoTallaCalzadoId) {
+                            $calzado->where('sin_tallas', false)
+                                ->whereHas('categoria', fn ($categoria) => $categoria->where('id_tipo_talla', $tipoTallaCalzadoId))
+                                ->whereHas('variaciones', fn ($variaciones) => $variaciones->where('estado_variacion', 1));
+                        });
+                    }
                 });
             }
 
@@ -678,17 +799,49 @@ class CompraController extends Controller
                 ->get();
 
             // FORMATO SELECT2
-            $data = $productos->flatMap(function ($p) {
+            $data = $productos->flatMap(function ($p) use ($tallasCalzado, $tipoTallaCalzadoId) {
                 $impuesto = $p->impuestoProducto->porcentaje_impuesto ?? 0;
+                $esCalzado = ! $p->sin_tallas
+                    && (int) ($p->categoria?->id_tipo_talla ?? 0) === $tipoTallaCalzadoId;
+
+                if ($esCalzado && $p->variaciones->isNotEmpty()) {
+                    return $p->variaciones->flatMap(function ($variacion) use ($p, $impuesto, $tallasCalzado) {
+                        $tallasExistentes = $variacion->tallas->keyBy('id_talla');
+
+                        return $tallasCalzado->map(function ($talla) use ($p, $variacion, $impuesto, $tallasExistentes) {
+                            $variacionTalla = $tallasExistentes->get($talla->id_talla);
+                            $stock = (int) ($variacionTalla?->stock ?? 0);
+                            $sku = $variacionTalla?->sku;
+
+                            return [
+                                'id' => $p->id_producto,
+                                'id_variacion_talla' => $variacionTalla?->id_variacion_talla,
+                                'id_variacion' => $variacion->id_variacion,
+                                'id_talla' => $talla->id_talla,
+                                'sku' => $sku,
+                                'text' => $p->nombre_producto.' · '.$variacion->color.' · '.$talla->talla.($sku ? ' ['.$sku.']' : ''),
+                                'precio' => $variacionTalla?->precio_compra ?? $p->precio_compra ?? 0,
+                                'impuesto' => $impuesto,
+                                'stock' => $stock,
+                                'es_talla_nueva' => $variacionTalla === null,
+                            ];
+                        });
+                    })->values()->all();
+                }
+
                 $variantes = $p->variaciones->flatMap(function ($variacion) use ($p, $impuesto) {
                     return $variacion->tallas->map(function ($talla) use ($p, $variacion, $impuesto) {
                         return [
                             'id' => $p->id_producto,
                             'id_variacion_talla' => $talla->id_variacion_talla,
+                            'id_variacion' => $variacion->id_variacion,
+                            'id_talla' => $talla->id_talla,
                             'sku' => $talla->sku,
                             'text' => $p->nombre_producto.' · '.$variacion->color.' · '.($talla->talla->talla ?? 'Única').' ['.$talla->sku.']',
                             'precio' => $talla->precio_compra ?? $p->precio_compra ?? 0,
                             'impuesto' => $impuesto,
+                            'stock' => (int) $talla->stock,
+                            'es_talla_nueva' => false,
                         ];
                     })->all();
                 });
@@ -696,9 +849,14 @@ class CompraController extends Controller
                 return $variantes->isNotEmpty() ? $variantes->values()->all() : [[
                     'id' => $p->id_producto,
                     'id_variacion_talla' => null,
+                    'id_variacion' => null,
+                    'id_talla' => null,
+                    'sku' => null,
                     'text' => $p->nombre_producto,
                     'precio' => $p->precio_compra ?? 0,
                     'impuesto' => $impuesto,
+                    'stock' => (int) $p->stock_actual,
+                    'es_talla_nueva' => false,
                 ]];
             })->take(60);
 
@@ -741,12 +899,16 @@ class CompraController extends Controller
                 ], 422);
             }
 
+            $seActualizoInventarioVariacion = false;
+
             // =====================
             // 1️⃣ REVERTIR INVENTARIO
             // =====================
             foreach ($compra->detalles as $detalle) {
 
-                $producto = Producto::find($detalle->id_producto);
+                $producto = Producto::where('id_producto', $detalle->id_producto)
+                    ->lockForUpdate()
+                    ->first();
 
                 if (! $producto) {
                     throw new \Exception('Producto no encontrado: '.$detalle->id_producto);
@@ -781,8 +943,15 @@ class CompraController extends Controller
                         throw new \Exception('Stock insuficiente para revertir compra');
                     }
                     $variacionTalla->decrement('stock', $detalle->cantidad_compra);
+                    if ($detalle->stock_general_actualizado) {
+                        if ($producto->stock_actual < $detalle->cantidad_compra) {
+                            throw new \Exception('Stock general insuficiente para revertir compra');
+                        }
+                        $producto->decrement('stock_actual', $detalle->cantidad_compra);
+                    }
                     $stockResultante = $variacionTalla->fresh()->stock;
                     $motivo = 'Anulación de compra - '.trim(($variacionTalla->variacion->color ?? '').' '.($variacionTalla->talla->talla ?? 'Única'));
+                    $seActualizoInventarioVariacion = true;
                 } else {
                     if ($producto->stock_actual < $detalle->cantidad_compra) {
                         throw new \Exception('Stock insuficiente para revertir compra');
@@ -794,6 +963,7 @@ class CompraController extends Controller
 
                 MovimientoInventario::create([
                     'id_producto' => $producto->id_producto,
+                    'id_variacion_talla' => $variacionTalla?->id_variacion_talla,
                     'tipo_movimiento' => 'SALIDA',
                     'cantidad_movimiento' => $detalle->cantidad_compra,
                     'stock_resultante' => $stockResultante,
@@ -848,6 +1018,10 @@ class CompraController extends Controller
             $compra->save();
 
             DB::commit();
+
+            if ($seActualizoInventarioVariacion) {
+                CacheVariaciones::olvidarDetalle();
+            }
 
             return response()->json([
                 'success' => true,
@@ -970,5 +1144,16 @@ class CompraController extends Controller
         return response()->json([
             'compra' => $compra,
         ]);
+    }
+
+    private function idTipoTallaCalzado(): int
+    {
+        $id = TipoTalla::where('nombre_tipo_talla', 'Calzado')->value('id_tipo_talla');
+
+        if ($id === null) {
+            throw new \RuntimeException('El tipo de talla Calzado no está configurado.');
+        }
+
+        return (int) $id;
     }
 } // Fin de controlador

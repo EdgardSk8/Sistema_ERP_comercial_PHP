@@ -6,6 +6,10 @@ export default function initCompras() {
 
     let carrito = [];
     let gastosCompra = [];
+    const comparadorProductos = new Intl.Collator('es', {
+        sensitivity: 'base',
+        numeric: true
+    });
 
     let tabla = $('#tabla_carrito').DataTable({
         paging: false,
@@ -34,28 +38,64 @@ export default function initCompras() {
             url: '/productos-compra/mostrar',
             dataType: 'json',
             delay: 250,
-            cache: true,
+            cache: false,
             data: params => ({ q: params.term }),
             processResults: function (res) {
                 const items = Array.isArray(res.data) ? res.data : [];
+                const results = items.map(p => {
+                    const idProducto = Number(p.id);
+                    const idVariacionTalla = p.id_variacion_talla || null;
+                    const idVariacion = p.id_variacion || null;
+                    const idTalla = p.id_talla || null;
+                    const id = idVariacionTalla
+                        ? `variacion-${idVariacionTalla}`
+                        : (idVariacion && idTalla)
+                            ? `nueva-talla-${idVariacion}-${idTalla}`
+                            : `producto-${idProducto}`;
 
-                return {
-                    results: items.map(p => ({
-                        id: p.id,
-                        id_variacion_talla: p.id_variacion_talla || null,
+                    return {
+                        id,
+                        id_producto: idProducto,
+                        id_variacion_talla: idVariacionTalla,
+                        id_variacion: idVariacion,
+                        id_talla: idTalla,
                         sku: p.sku || null,
                         text: p.text,
                         impuesto: parseFloat(p.impuesto) || 0,
-                        precio: parseFloat(p.precio) || 0
-                    }))
-                };
+                        precio: parseFloat(p.precio) || 0,
+                        stock: p.stock === null || p.stock === undefined ? null : Number(p.stock),
+                        es_talla_nueva: p.es_talla_nueva === true || p.es_talla_nueva === 1
+                    };
+                });
+
+                results.sort((a, b) => comparadorProductos.compare(a.text, b.text));
+
+                return { results };
             }
         },
         templateResult: function (data) {
             if (!data.id) return data.text;
 
             const $opcion = $('<div class="select2-producto-opcion">');
-            $('<span class="select2-producto-nombre">').text(data.text).appendTo($opcion);
+            const $info = $('<div class="select2-producto-info">');
+            $('<span class="select2-producto-nombre">').text(data.text).appendTo($info);
+
+            if (data.stock !== null && data.stock !== undefined && Number.isFinite(Number(data.stock))) {
+                const stock = Number(data.stock);
+                const sinStock = stock <= 0;
+
+                if (sinStock) {
+                    $opcion.addClass('select2-producto-opcion--sin-stock');
+                }
+
+                $('<span class="select2-producto-estado">').text(
+                    sinStock
+                        ? (data.es_talla_nueva ? 'Sin stock · se creará al comprar' : 'Sin existencias')
+                        : `Stock: ${stock}`
+                ).appendTo($info);
+            }
+
+            $info.appendTo($opcion);
             $('<span class="select2-producto-precio">').text(moneda(data.precio || 0)).appendTo($opcion);
 
             return $opcion;
@@ -282,6 +322,15 @@ export default function initCompras() {
 
         if (!data) return mostrarToast('Seleccione producto', 'danger');
 
+        const idProducto = Number(data.id_producto ?? data.id);
+        const idVariacionTalla = data.id_variacion_talla || null;
+        const idVariacion = idVariacionTalla ? null : (data.id_variacion || null);
+        const idTalla = idVariacionTalla ? null : (data.id_talla || null);
+
+        if (!Number.isInteger(idProducto) || idProducto <= 0) {
+            return mostrarToast('Producto inválido', 'danger');
+        }
+
         let cantidad = parseFloat($('#cantidad').val()) || 0;
         // El costo de compra viene del producto/variante seleccionado; luego
         // se puede ajustar en la columna "Precio Compra" del carrito.
@@ -293,8 +342,10 @@ export default function initCompras() {
         // mismo producto puede registrarse en varias líneas (p. ej. 6 pares a C$100
         // y 1 par a C$950), y el costo promedio ponderado se calcula correctamente.
         let existente = carrito.find(p =>
-            p.id === data.id &&
-            (p.id_variacion_talla || null) === (data.id_variacion_talla || null) &&
+            Number(p.id) === idProducto &&
+            (p.id_variacion_talla || null) === idVariacionTalla &&
+            (p.id_variacion || null) === idVariacion &&
+            (p.id_talla || null) === idTalla &&
             Number(p.precio) === Number(precio)
         );
 
@@ -306,8 +357,10 @@ export default function initCompras() {
         } else {
 
             carrito.push({
-                id: data.id,
-                id_variacion_talla: data.id_variacion_talla || null,
+                id: idProducto,
+                id_variacion_talla: idVariacionTalla,
+                id_variacion: idVariacion,
+                id_talla: idTalla,
                 sku: data.sku || null,
                 nombre: data.text,
                 cantidad,
@@ -321,7 +374,6 @@ export default function initCompras() {
         renderCarrito();
         recalcularTodo();
 
-        $('#producto_select').val(null).trigger('change');
         $('#cantidad').val(1);
     });
 
@@ -592,12 +644,13 @@ export default function initCompras() {
                     mostrarToast('Compra registrada correctamente', 'success');
                     $('#btnLimpiar').click();
                 } else {
-                    mostrarToast('Error desconocido', 'danger');
+                    mostrarToast(res.mensaje || 'Error desconocido', 'danger');
                 }
             },
 
-            error: function () {
-                mostrarToast('Error al registrar compra', 'danger');
+            error: function (xhr) {
+                const mensaje = xhr.responseJSON?.mensaje || xhr.responseJSON?.message;
+                mostrarToast(mensaje || 'Error al registrar compra', 'danger');
             }
         });
 

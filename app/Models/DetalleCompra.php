@@ -22,6 +22,11 @@ class DetalleCompra extends Model
         'precio_unitario_compra',
         'subtotal_detalle_compra',
         'gastos_detalle_compra',
+        'stock_general_actualizado',
+    ];
+
+    protected $casts = [
+        'stock_general_actualizado' => 'boolean',
     ];
 
     public function producto()

@@ -541,6 +541,12 @@
                             de inventario (entrada) y registra el pago en la caja o cuenta seleccionada.
                         </p>
 
+                        <p>
+                            En productos de calzado, el selector muestra las tallas 36 a 44 por color. Las que no tienen
+                            existencias aparecen en rojo y también se pueden elegir; al registrar la compra, el sistema
+                            crea la variante y el SKU si aún no existen.
+                        </p>
+
                         <h4>Campos principales</h4>
                         <div class="manual-table-wrap">
                             <table class="manual-table">

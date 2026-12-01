@@ -144,14 +144,30 @@
 /* Opción del buscador de productos: nombre + precio de compra. */
 .select2-producto-opcion{
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
+}
+.select2-producto-info{
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 .select2-producto-opcion .select2-producto-nombre{
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.select2-producto-opcion .select2-producto-estado{
+    color: var(--text-soft);
+    font-size: 11px;
+    line-height: 1.2;
+}
+.select2-producto-opcion--sin-stock .select2-producto-nombre,
+.select2-producto-opcion--sin-stock .select2-producto-estado{
+    color: var(--danger-text);
 }
 .select2-producto-opcion .select2-producto-precio{
     flex: 0 0 auto;
